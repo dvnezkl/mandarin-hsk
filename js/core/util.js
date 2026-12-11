@@ -33,6 +33,7 @@ App.u = (function () {
   }
   function fmtMin(sec) {
     const m = Math.round(sec / 60);
+    if (m === 0 && sec > 0) return "<1 mnt";
     if (m < 60) return `${m} mnt`;
     return `${Math.floor(m / 60)} j ${m % 60} mnt`;
   }

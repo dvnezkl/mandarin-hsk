@@ -69,7 +69,7 @@ p { margin: 0 0 .8em; }
 .zh { font-family: var(--font-zh); }
 .muted { color: var(--text-2); } .faint { color: var(--text-3); }
 .small { font-size: .85rem; }
-.hidden { display: none !important; }
+.hidden, [hidden] { display: none !important; }
 
 /* ---------- layout ---------- */
 .app { display: flex; min-height: 100vh; }
@@ -109,6 +109,7 @@ p { margin: 0 0 .8em; }
 .crumb a { text-decoration: none; } .crumb a:hover { text-decoration: underline; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
 .card + .card { margin-top: 16px; }
+.grid > .card + .card, .stroke-grid > .card + .card { margin-top: 0; }
 .card-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .card-title h2, .card-title h3 { margin: 0; }
 .grid { display: grid; gap: 16px; }
@@ -189,7 +190,7 @@ label.field { display: flex; flex-direction: column; gap: 4px; font-size: .88rem
 
 /* ---------- kurikulum ---------- */
 .roadmap { display: flex; gap: 0; overflow-x: auto; padding: 6px 2px 14px; }
-.rm-step { flex: 1 0 150px; position: relative; padding: 0 10px; text-align: center; }
+.rm-step { flex: 1 0 104px; position: relative; padding: 0 6px; text-align: center; }
 .rm-step::before { content: ""; position: absolute; top: 22px; left: -50%; width: 100%; height: 4px; background: var(--line); z-index: 0; }
 .rm-step:first-child::before { display: none; }
 .rm-step.done::before, .rm-step.active::before { background: var(--good); }
@@ -324,7 +325,8 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .tone-card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; text-align: center; }
 .tone-card .mk { font-size: 2rem; font-weight: 700; }
 .sound-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 8px; }
-.sound { border: 1px solid var(--line); border-radius: 11px; padding: 9px; text-align: left; background: var(--surface); cursor: pointer; }
+.sound { border: 1px solid var(--line); border-radius: 11px; padding: 9px; text-align: left; background: var(--surface); cursor: pointer; display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+section[id^="sec-"] { scroll-margin-top: 64px; }
 .sound:hover { border-color: var(--accent); }
 .sound b { font-size: 1.15rem; } .sound .zh { font-size: 1.1rem; margin-left: 6px; }
 .sound small { display: block; color: var(--text-3); font-size: .75rem; line-height: 1.3; margin-top: 3px; }

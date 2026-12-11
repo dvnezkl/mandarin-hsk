@@ -96,7 +96,7 @@ App.views.jurnal = {
 
     /* 90 hari → agregasi mingguan */
     function weekly(target) {
-      const W = 520, H = 200, pl = 34, pb = 26, pt = 10, weeks = 13;
+      const W = Math.max(300, Math.round(target.clientWidth || 520)), H = 200, pl = 34, pb = 26, pt = 10, weeks = 13;
       const data = [];
       for (let w = weeks - 1; w >= 0; w--) {
         const v = Object.fromEntries(S.SKILLS.map((s) => [s, 0]));
@@ -112,7 +112,7 @@ App.views.jurnal = {
         const bx = pl + ((W - pl) / weeks) * (i + 0.5) - bw / 2; let acc = 0;
         HSK.skills.forEach((s) => { const m = x.v[s.id] / 60; if (m <= 0) return; g += `<rect x="${bx}" y="${y(acc + m)}" width="${bw}" height="${Math.max(0, y(acc) - y(acc + m) - 1.5)}" fill="var(--s-${s.id})"/>`; acc += m; });
         g += `<rect x="${bx - 4}" y="${pt}" width="${bw + 8}" height="${H - pb - pt}" fill="transparent" data-tip="Minggu mulai ${u.fmtDay(x.k)}<br><b>${Math.round(acc)} menit</b>"/>`;
-        g += `<text x="${bx + bw / 2}" y="${H - 8}" text-anchor="middle">${u.fmtDay(x.k)}</text>`;
+        if (W > 600 || i % 2 === 0) g += `<text x="${bx + bw / 2}" y="${H - 8}" text-anchor="middle">${u.fmtDay(x.k)}</text>`;
       });
       target.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>` + C.legend();
       C.bindTips(target);

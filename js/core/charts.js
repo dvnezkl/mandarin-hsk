@@ -74,13 +74,13 @@ App.charts = (function () {
     ["", "Sen", "", "Rab", "", "Jum", ""].forEach((t, i) => { if (t) g += `<text x="0" y="${top + i * (cell + gap) + 10}">${t}</text>`; });
     const W = left + weeks * (cell + gap), H = top + 7 * (cell + gap);
     const lg = `<div class="legend" style="margin-top:6px"><span>Sedikit</span>${[0, 1, 2, 3, 4].map((l) => `<i style="background:var(--h${l});margin:0"></i>`).join("")}<span>Target ${goalMin}+ mnt</span></div>`;
-    el.innerHTML = `<svg class="chart heat" viewBox="0 0 ${W} ${H}" style="max-width:${W * 1.6}px">${g}</svg>${lg}`;
+    el.innerHTML = `<svg class="chart heat" viewBox="0 0 ${W} ${H}" style="max-width:${Math.max(W * 1.15, Math.min(W * 1.6, 520))}px">${g}</svg>${lg}`;
     bindTips(el);
   }
 
   /* ---------- batang bertumpuk menit per skill per hari ---------- */
   function stackedDays(el, { days = 7, goalMin = 30 } = {}) {
-    const S = App.store, W = 520, H = 200, pl = 34, pb = 26, pt = 10;
+    const S = App.store, W = Math.max(300, Math.round(el.clientWidth || 520)), H = 200, pl = 34, pb = 26, pt = 10;
     const keys = []; for (let i = days - 1; i >= 0; i--) keys.push(u.addDays(u.dayKey(), -i));
     const data = keys.map((k) => ({ k, v: S.daySkillSeconds(k) }));
     const maxMin = Math.max(goalMin * 1.2, ...data.map((d) => Object.values(d.v).reduce((a, b) => a + b, 0) / 60));
@@ -107,7 +107,9 @@ App.charts = (function () {
       const tipTxt = `<b>${u.fmtDay(d.k, true)}</b><br>${SK.map((s) => d.v[s.id] > 0 ? `${s.icon} ${s.name}: ${Math.round(d.v[s.id] / 60)} mnt` : "").filter(Boolean).join("<br>") || "Belum ada aktivitas"}<br>Total: <b>${Math.round(total)} mnt</b>`;
       g += `<rect x="${x - 6}" y="${pt}" width="${bw + 12}" height="${H - pb - pt}" fill="transparent" data-tip="${u.esc(tipTxt)}"/>`;
       const dd = u.parseDay(d.k);
-      g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" ${d.k === u.dayKey() ? 'style="font-weight:700;fill:var(--text)"' : ""}>${days <= 7 ? u.HARI[dd.getDay()].slice(0, 3) : dd.getDate()}</text>`;
+      const every = Math.max(1, Math.ceil((days * 24) / (W - pl)));
+      if (days <= 7 || i % every === (days - 1) % every)
+        g += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" ${d.k === u.dayKey() ? 'style="font-weight:700;fill:var(--text)"' : ""}>${days <= 7 ? u.HARI[dd.getDay()].slice(0, 3) : dd.getDate()}</text>`;
     });
     g += `<line x1="${pl}" x2="${W}" y1="${H - pb}" y2="${H - pb}" class="axis"/>`;
     el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}">${g}</svg>` + legend();
@@ -128,7 +130,7 @@ App.charts = (function () {
 
   /* ---------- garis pertumbuhan kosakata ---------- */
   function vocabLine(el, { days = 30 } = {}) {
-    const S = App.store.state, W = 520, H = 170, pl = 34, pb = 24, pt = 12;
+    const S = App.store.state, W = Math.max(300, Math.round(el.clientWidth || 520)), H = 170, pl = 34, pb = 24, pt = 12;
     const keys = []; for (let i = days - 1; i >= 0; i--) keys.push(u.addDays(u.dayKey(), -i));
     const added = Object.values(S.srs).map((c) => c.added).sort();
     const pts = keys.map((k) => ({ k, v: added.filter((a) => a <= k).length }));

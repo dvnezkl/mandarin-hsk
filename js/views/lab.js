@@ -30,7 +30,7 @@ App.views.lab = (function () {
         <p class="small faint" style="margin-top:8px">Grafik: sumbu-y = tinggi suara (skala Chao 1–5, 5 = tertinggi), sumbu-x = waktu.</p>
         <h3 style="margin-top:16px">Dengarkan & bandingkan: suku kata sama, nada beda</h3>
         <div class="tbl-wrap"><table class="tbl">${HSK.toneSets.map((s) => `<tr><td><b>${s.base}</b></td>${s.chars.map((c, i) => `<td><button class="sound" data-say="${c}" style="width:100%">
-          <b class="t${i + 1}">${s.py[i]}</b><span class="zh">${c}</span><small>${s.mean[i]}</small></button></td>`).join("")}
+          <span><b class="t${i + 1}">${s.py[i]}</b><span class="zh">${c}</span></span><small>${s.mean[i]}</small></button></td>`).join("")}
           <td><button class="btn sm" data-seq="${s.chars.join("")}">▶ 1-2-3-4</button></td></tr>`).join("")}</table></div>
       </section>
 
@@ -55,13 +55,13 @@ App.views.lab = (function () {
       <section id="sec-initials" class="card">
         <div class="card-title"><h2>🔤 0.2 — Inisial (声母, bunyi awal)</h2>${doneBtn("p0-initials")}</div>
         <div class="callout info" style="margin-bottom:12px">Pasangan kunci: <b>b/p, d/t, g/k</b> dibedakan oleh <b>hembusan udara</b> (taruh tisu di depan mulut — p/t/k membuat tisu bergerak). Kelompok <b>zh ch sh r</b> = lidah digulung; <b>z c s</b> = lidah datar; <b>j q x</b> = lidah rendah, bibir tersenyum.</div>
-        <div class="sound-grid">${HSK.initials.map((x) => `<button class="sound" data-say="${x.ex}"><b>${x.p}</b><span class="zh">${x.ex}</span> <span class="small muted">${x.py}</span><small>${x.tip}</small></button>`).join("")}</div>
+        <div class="sound-grid">${HSK.initials.map((x) => `<button class="sound" data-say="${x.ex}"><span><b>${x.p}</b><span class="zh">${x.ex}</span> <span class="small muted">${x.py}</span></span><small>${x.tip}</small></button>`).join("")}</div>
       </section>
 
       <section id="sec-finals" class="card">
         <div class="card-title"><h2>🔡 0.3 — Final (韵母, bunyi akhir)</h2>${doneBtn("p0-finals")}</div>
         <div class="callout info" style="margin-bottom:12px">Aturan tulis: suku kata tanpa inisial memakai <b>y/w</b> (i → yi, u → wu, ü → yu, ia → ya, ua → wa). Setelah <b>j q x y</b>, <b>ü ditulis u</b> (ju = jü). Bedakan <b>-n</b> (lidah di gusi) vs <b>-ng</b> (pangkal lidah, seperti "ng").</div>
-        <div class="sound-grid">${HSK.finals.map((x) => `<button class="sound" data-say="${x.ex}"><b>${x.p}</b><span class="zh">${x.ex}</span> <span class="small muted">${x.py}</span>${x.tip ? `<small>${x.tip}</small>` : ""}</button>`).join("")}</div>
+        <div class="sound-grid">${HSK.finals.map((x) => `<button class="sound" data-say="${x.ex}"><span><b>${x.p}</b><span class="zh">${x.ex}</span> <span class="small muted">${x.py}</span></span>${x.tip ? `<small>${x.tip}</small>` : ""}</button>`).join("")}</div>
       </section>
 
       <section id="sec-syllables" class="card">

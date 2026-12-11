@@ -29,7 +29,7 @@ App.views.kurikulum = {
       </div>
 
       <div class="card">
-        <div class="card-title"><h2>📚 HSK 1 — 15 Unit · 300 kata · ${App.data.grammarCount} poin grammar</h2><span class="pill">±10–12 minggu @30 mnt/hari</span></div>
+        <div class="card-title"><h2>📚 HSK 1 — 15 Unit · 300 kata · ${App.data.grammarCount} poin grammar</h2><span class="pill">±13–15 minggu @30 mnt/hari</span></div>
         <p class="muted">Setiap unit punya <b>6 skill</b>. Unit selesai bila keenamnya lulus. Warna bar = skill yang sudah lulus:
           ${HSK.skills.map((s) => `<span class="pill"><i style="width:8px;height:8px;border-radius:2px;background:var(--s-${s.id});display:inline-block"></i>${s.name}</span>`).join(" ")}</p>
         <div class="unit-grid">${App.data.units.map((x) => {
