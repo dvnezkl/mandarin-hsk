@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学中文 · Belajar Mandarin HSK</title>
+  <meta name="description" content="Aplikasi belajar Mandarin berbasis kurikulum HSK 3.0, dalam Bahasa Indonesia.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23c92a2a'/><text x='32' y='46' font-size='38' text-anchor='middle' fill='white' font-family='sans-serif'>中</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app">
+    <nav class="sidebar" id="nav">
+      <a class="brand" href="#/">
+        <span class="brand-logo">中</span>
+        <span class="brand-text"><b>学中文</b><small>Belajar HSK</small></span>
+      </a>
+      <a class="nav-item" href="#/" data-route="dashboard"><span>🏠</span><em>Hari Ini</em></a>
+      <a class="nav-item" href="#/kurikulum" data-route="kurikulum"><span>🗺️</span><em>Kurikulum</em></a>
+      <a class="nav-item" href="#/review" data-route="review"><span>🃏</span><em>Review</em><i class="badge" id="dueBadge" hidden></i></a>
+      <a class="nav-item" href="#/lab" data-route="lab"><span>🎵</span><em>Lab Pinyin</em></a>
+      <a class="nav-item" href="#/jurnal" data-route="jurnal"><span>📊</span><em>Jurnal</em></a>
+      <a class="nav-item" href="#/pengaturan" data-route="pengaturan"><span>⚙️</span><em>Pengaturan</em></a>
+      <div class="nav-foot" id="navTimer" title="Waktu belajar aktif hari ini (dihitung otomatis)"></div>
+    </nav>
+    <main class="main" id="view" tabindex="-1"></main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- Data -->
+  <script src="js/data/curriculum.js"></script>
+  <script src="js/data/hsk1-a.js"></script>
+  <script src="js/data/hsk1-b.js"></script>
+  <!-- Inti -->
+  <script src="js/core/util.js"></script>
+  <script src="js/core/store.js"></script>
+  <script src="js/core/audio.js"></script>
+  <script src="js/core/charts.js"></script>
+  <script src="js/core/quiz.js"></script>
+  <!-- Halaman -->
+  <script src="js/views/dashboard.js"></script>
+  <script src="js/views/kurikulum.js"></script>
+  <script src="js/views/unit.js"></script>
+  <script src="js/views/review.js"></script>
+  <script src="js/views/lab.js"></script>
+  <script src="js/views/jurnal.js"></script>
+  <script src="js/views/pengaturan.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

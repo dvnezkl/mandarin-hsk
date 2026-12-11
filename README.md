@@ -1,0 +1,151 @@
+# 学中文 · Belajar Mandarin HSK
+
+Aplikasi web untuk belajar bahasa Mandarin **dari nol sampai HSK**, dengan panduan dalam **Bahasa Indonesia**.
+Kurikulumnya mengikuti **silabus HSK 3.0** (dirilis November 2025; ujian reguler pertama 13 Desember 2026).
+Aplikasi ini dibuat untuk pelajar visual dan berlatar engineering: grammar ditulis sebagai rumus, progres diukur dengan grafik, dan latihannya interaktif.
+
+> Tidak perlu instalasi, build, atau akun. Semua progres tersimpan di browser kamu.
+
+---
+
+## 🚀 Cara menjalankan
+
+**Opsi A, disarankan:** klik dua kali `start.bat`. Browser akan terbuka di `http://localhost:5173`. File ini butuh Python, yang sudah terpasang di PC ini.
+
+**Opsi B:** jalankan perintah ini di folder ini:
+
+```powershell
+python -m http.server 5173
+```
+
+Lalu buka <http://localhost:5173>.
+
+**Opsi C:** buka `index.html` langsung. Hampir semua fitur jalan, tetapi mikrofon (Berbicara & Tone Scope) paling andal lewat `localhost`.
+
+**Browser terbaik: Microsoft Edge** (suara Mandarin natural "Xiaoxiao" + pengenalan suara) atau Google Chrome.
+Jika suara tidak keluar, buka *Windows Settings → Time & language → Speech → Add voices → Chinese (Simplified, China)*.
+
+---
+
+## 🧭 Arsitektur sistem (sederhana)
+
+```mermaid
+flowchart LR
+  subgraph DATA["📦 Data (js/data)"]
+    CUR[curriculum.js<br/>jenjang · Fase 0 · pinyin · radikal]
+    H1[hsk1-a.js + hsk1-b.js<br/>15 unit · 300 kata · 55 grammar · dialog]
+  end
+  subgraph CORE["⚙️ Inti (js/core)"]
+    ST[store.js<br/>state · SRS SM-2 · pelacak waktu · metrik]
+    AU[audio.js<br/>TTS · speech recognition · pitch]
+    QZ[quiz.js<br/>mesin kuis]
+    CH[charts.js<br/>radar · heatmap · bar · garis]
+  end
+  subgraph VIEWS["🖥️ Halaman (js/views)"]
+    D[Hari Ini] --- K[Kurikulum] --- U[Unit: 6 skill]
+    R[Review SRS] --- L[Lab Pinyin] --- J[Jurnal] --- P[Pengaturan]
+  end
+  DATA --> CORE --> VIEWS
+  ST <--> LS[(localStorage<br/>+ ekspor JSON)]
+```
+
+| Lapisan | Isi | Catatan |
+|---|---|---|
+| **Data** | File JS statis berisi kurikulum | Untuk menambah HSK 2, cukup tambahkan file data dengan format yang sama |
+| **Inti** | State, SRS, audio, kuis, grafik | Vanilla JS, tanpa framework atau library (kecuali Hanzi Writer via CDN) |
+| **Halaman** | 7 halaman, router berbasis hash | `#/unit/h1u03/grammar`, `#/lab/scope`, dst. |
+| **Penyimpanan** | `localStorage` | Backup dan pindah perangkat lewat *Pengaturan → Ekspor/Impor JSON* |
+
+---
+
+## 📚 Kurikulum
+
+### Jenjang HSK 3.0
+
+| Level | Kata kumulatif | Kata baru | Ujian | Status di aplikasi |
+|---|---|---|---|---|
+| **Fase 0** | – | – | – | ✅ Pinyin, nada, perubahan nada, dasar hanzi |
+| **HSK 1** | 300 | +300 | Tertulis ±40 mnt, tanpa tes lisan | ✅ 15 unit lengkap |
+| HSK 2 | 500 | +200 | Tertulis ±60 mnt | 🔜 berikutnya |
+| HSK 3 | 1.000 | +500 | Tertulis + **lisan wajib** | 🔜 |
+| HSK 4 | 2.000 | +1.000 | Tertulis + lisan | 🔜 |
+| HSK 5 | 3.600 | +1.600 | Tertulis + lisan | 🔜 |
+| HSK 6 | 5.400 | +1.800 | Tertulis + lisan | 🔜 |
+| HSK 7–9 | 11.000 | +5.600 | Ujian gabungan | – |
+
+> ⚠️ Daftar HSK 1 di sini adalah **300 kata versi HSK 3.0 resmi**. Ini bukan daftar lama HSK 2.0 (150 kata) dan bukan draf 2021 (500 kata). Jumlah soal dan nilai lulus format baru belum dipublikasikan lengkap per Desember 2026. Cek ke pusat ujian.
+
+### HSK 1: 15 unit tematik
+
+| # | Unit | Kata | Contoh grammar |
+|---|---|---|---|
+| 1 | 👋 Halo! Salam & Kata Ganti | 26 | 是 · 吗 · 不 · 们 |
+| 2 | 🪪 Nama, Negara & Kenalan | 23 | 叫 · kata tanya · 呢 · 也/都 |
+| 3 | 🔢 Angka, Umur & Kata Satuan | 21 | sistem angka · Num+MW+N · 两/二 · 几/多少 |
+| 4 | 👨‍👩‍👧 Keluarga | 22 | 有/没有 · 的 · 和 · 几口人 |
+| 5 | 📅 Waktu & Tanggal | 21 | tanggal besar→kecil · 星期 · jam · posisi waktu |
+| 6 | ⏰ Rutinitas Harian | 19 | S+很+Adj · urutan rutinitas · 再 |
+| 7 | 🥟 Makanan & Minuman | 25 | 想/要 · 吧 · 好+V |
+| 8 | 🛒 Belanja & Uang | 23 | 这/那+MW · 多少钱 · 太…了 · 一些/有的 |
+| 9 | 📍 Tempat & Posisi | 23 | 在 · kata posisi · 在+tempat+V |
+| 10 | 🏫 Sekolah & Belajar | 23 | kata kerja-objek · 问 · Adj+的+N |
+| 11 | 🚕 Transportasi & Bepergian | 16 | 去/来/回 · 坐…去 · 怎么 · 了 · 一下 |
+| 12 | 🎬 Hobi & Hiburan | 20 | 喜欢 · 看/看见 · 真/非常 |
+| 13 | 📱 Telepon & Kemampuan | 12 | 会/能/可以 · 给 · 正在 |
+| 14 | 🌦️ Cuaca & Kesehatan | 14 | 有点儿/一点儿 · 怎么样 · 了 (perubahan) |
+| 15 | 🏠 Rumah, Pakaian & Kerja | 12 | A-不-A · 不要 · 还 · 对 |
+
+Setiap unit punya **6 skill** yang dilacak terpisah:
+
+| Skill | Latihan | Syarat lulus |
+|---|---|---|
+| 🃏 Kosakata | Mode Belajar (kartu + audio) → masuk SRS → kuis | ≥ 80% |
+| 🧩 Grammar | Pola dalam bentuk rumus berwarna, contoh, kesalahan umum → kuis + susun kalimat | ≥ 80% |
+| 📖 Membaca | Dialog dengan toggle pinyin/terjemahan → kuis pemahaman | ≥ 66% |
+| 🎧 Mendengar | 6 kata + 4 kalimat dari audio | ≥ 80% |
+| 🗣️ Berbicara | Shadowing + pengenalan suara (skor kemiripan) | 5 item ≥ 70 |
+| ✍️ Menulis | Animasi urutan goresan + kuis menulis (Hanzi Writer) | 6 karakter |
+
+---
+
+## 🔁 Sistem konsistensi harian
+
+1. **Misi Hari Ini** di dashboard: review SRS, langkah kurikulum berikutnya, kuis nada, shadowing 5 kalimat, dan target menit.
+2. **Pelacak waktu otomatis**: waktu dihitung per skill saat kamu aktif di halaman belajar. Penghitung berhenti setelah 90 detik tanpa aktivitas.
+3. **Streak 🔥** dan **heatmap**: satu hari dihitung aktif jika kamu belajar ≥ 5 menit.
+4. **Jurnal**: catat belajar di luar aplikasi (drama, lagu, tutor) dan tulis refleksi harian. Data bisa diekspor ke CSV.
+5. **Radar 6 skill**: menunjukkan skill yang tertinggal, jadi kamu tahu apa yang perlu difokuskan minggu depan.
+
+**Template 30 menit:** 8′ review SRS → 8′ materi baru → 6′ membaca/mendengar → 5′ shadowing + nada → 3′ menulis hanzi.
+
+---
+
+## ➕ Menambah konten (mis. HSK 2)
+
+Buat `js/data/hsk2.js` dengan format yang sama seperti `hsk1-a.js`:
+
+```js
+HSK.units.push({
+  id: "h2u01", level: 2, no: 1, icon: "🧭", title: "…", goal: "…",
+  words:   [["汉字", "hàn zì", "arti Indonesia", "n"]],            // pinyin: spasi per suku kata
+  grammar: [{ id, title, formula: "S + 比 + N + Adj", explain,
+              examples: [["我 比 他 高 。", "Wǒ bǐ tā gāo.", "Saya lebih tinggi dari dia."]],
+              mistakes: [["salah", "benar", "alasan"]],
+              quiz:     [["soal ___", ["BENAR", "salah", "salah"], "penjelasan"]] }],
+  dialogue: { title, lines: [["A", "汉字", "pinyin", "arti"]], questions: [["soal", ["BENAR", "salah", "salah"]]] }
+});
+```
+
+Lalu tambahkan `<script src="js/data/hsk2.js">` di `index.html`.
+
+---
+
+## 🔎 Sumber riset
+
+- [Chill Chinese: HSK 3.0 levels & word lists](https://chill-chinese.com/blog/new-hsk/) (daftar 300 kata HSK 1 baru; arti dari CC-CEDICT, lalu diterjemahkan ke Bahasa Indonesia)
+- [OLA China: HSK 3.0 exam, 13 Dec 2026](https://olachina.org/hsk-3-0-exam-december-2026)
+- [The Pure Language: format ujian HSK 3.0](https://www.thepurelanguage.com/Articles/Hsk3NewExamFormat)
+- [Khanji School: HSK 3.0 vs 2.0](https://khanjischool.com/blog/chinese/new-hsk-30-2026-vocabulary-levels-exams-and-official-textbooks)
+- Animasi goresan: [Hanzi Writer](https://hanziwriter.org) (MIT), data dari Make Me a Hanzi.
+
+加油！💪 *Jiāyóu!*
