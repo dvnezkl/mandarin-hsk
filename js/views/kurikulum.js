@@ -5,13 +5,9 @@ App.views = App.views || {};
 App.views.kurikulum = {
   render(el) {
     const u = App.u, S = App.store, st = S.state;
-    const p0done = HSK.phase0.every((p) => st.phase0[p.id]);
-    const h1done = App.data.units.every((x) => S.unitDone(x.id));
-    const steps = [
-      { label: "0", name: "Fase 0", sub: "Pinyin & nada", state: p0done ? "done" : "active" },
-      ...HSK.levels.map((lv, i) => ({ label: lv.level, name: `HSK ${lv.level}`, sub: `${lv.cumWords.toLocaleString("id")} kata`,
-        state: i === 0 ? (h1done ? "done" : p0done ? "active" : "") : i === 1 && h1done ? "active" : "" }))
-    ];
+    const h1done = App.data.missions.every((m) => S.missionDone(m.id));
+    const steps = HSK.levels.map((lv, i) => ({ label: lv.level, name: `HSK ${lv.level}`, sub: `${lv.cumWords.toLocaleString("id")} kata`,
+      state: i === 0 ? (h1done ? "done" : "active") : i === 1 && h1done ? "active" : "" }));
     const curLevel = h1done ? 2 : 1;
 
     el.innerHTML = `
@@ -21,22 +17,30 @@ App.views.kurikulum = {
       <div class="card"><div class="roadmap">${steps.map((s) => `<div class="rm-step ${s.state}"><div class="rm-dot">${s.state === "done" ? "✓" : s.label}</div><b>${s.name}</b><small>${s.sub}</small></div>`).join("")}</div></div>
 
       <div class="card">
-        <div class="card-title"><h2>🎵 Fase 0 — Fondasi Bunyi & Tulisan</h2><span class="pill">±1–2 minggu</span></div>
-        <p class="muted">Jangan dilewati. Nada yang salah dari awal sangat sulit diperbaiki nanti. Semua materi ada di <a href="#/lab">Lab Pinyin</a>.</p>
-        <div class="unit-grid">${HSK.phase0.map((p, i) => `<a class="unit-card" href="#/lab/${p.anchor}">
-          <div class="u-top"><span class="u-icon">${p.icon}</span><div><div class="u-no">0.${i + 1} ${st.phase0[p.id] ? "· <span style='color:var(--good)'>✓ selesai</span>" : ""}</div><div class="u-title">${p.title}</div></div></div>
-          <p class="small muted" style="margin:8px 0 0">${p.goal}</p></a>`).join("")}</div>
+        <div class="card-title"><h2>🎯 Cara belajar: 1 hari = 1 misi</h2><span class="pill">±20–30 mnt/hari</span></div>
+        <p class="muted">Isi tetap mengikuti silabus resmi HSK 3.0 Level 1 (300 kata, ${App.data.grammarCount} poin grammar, 15 unit). Bedanya, setiap hari kamu tidak disuruh menghafal daftar kata —
+          kamu diberi <b>satu masalah nyata</b> (mis. “buka video call pertama dengan tim Tiongkok”) dan kosakata + grammar yang dibutuhkan untuk memecahkannya.</p>
+        <div class="flow">
+          <div class="flow-step" style="border-top:4px solid var(--s-reading)"><b>1 · 🎯 Masalah</b><small>Situasi kerja/sehari-hari dan target yang harus tercapai hari itu.</small></div><div class="flow-arrow">→</div>
+          <div class="flow-step" style="border-top:4px solid var(--s-vocab)"><b>2 · 🧰 Kosakata</b><small>3–12 kata HSK 1, masing-masing dengan arti Indonesia & contoh kalimat.</small></div><div class="flow-arrow">→</div>
+          <div class="flow-step" style="border-top:4px solid var(--s-grammar)"><b>3 · 🧩 Pola</b><small>1–3 pola grammar dalam bentuk rumus.</small></div><div class="flow-arrow">→</div>
+          <div class="flow-step" style="border-top:4px solid var(--s-writing)"><b>4 · 🏁 Tantangan</b><small>Susun kalimat & tanggapi lawan bicara (≥ 80% = misi selesai).</small></div><div class="flow-arrow">→</div>
+          <div class="flow-step" style="border-top:4px solid var(--s-speaking)"><b>5 · 🗣️ Ucapkan</b><small>Shadowing kalimat yang baru kamu susun.</small></div>
+        </div>
+        <p class="small muted" style="margin-top:10px">Lupa nada, pinyin, atau urutan goresan? Buka <a href="#/lab">📘 Acuan</a> kapan saja — itu halaman referensi, bukan pelajaran yang harus diselesaikan.
+          Lihat apa saja yang sudah kamu pelajari di <a href="#/progres">📈 Tracker</a>.</p>
       </div>
 
       <div class="card">
         <div class="card-title"><h2>📚 HSK 1 — 15 Unit · 300 kata · ${App.data.grammarCount} poin grammar</h2><span class="pill">±13–15 minggu @30 mnt/hari</span></div>
-        <p class="muted">Setiap unit punya <b>6 skill</b>. Unit selesai bila keenamnya lulus. Warna bar = skill yang sudah lulus:
+        <p class="muted">Setiap unit dipecah menjadi 2–3 <b>misi</b>. Menyelesaikan semua misi sebuah unit otomatis meluluskan skill Kosakata & Grammar unit itu; Membaca, Mendengar, Berbicara & Menulis dilatih di halaman unit. Warna bar = skill yang sudah lulus:
           ${HSK.skills.map((s) => `<span class="pill"><i style="width:8px;height:8px;border-radius:2px;background:var(--s-${s.id});display:inline-block"></i>${s.name}</span>`).join(" ")}</p>
         <div class="unit-grid">${App.data.units.map((x) => {
-          const pr = S.unitProgress(x.id), n = pr.filter(Boolean).length;
-          return `<a class="unit-card" href="#/unit/${x.id}">
-            <div class="u-top"><span class="u-icon">${x.icon}</span><div><div class="u-no">Unit ${x.no} · ${x.words.length} kata · ${x.grammar.length} grammar ${n === 6 ? "· <span style='color:var(--good)'>✓</span>" : ""}</div><div class="u-title">${u.esc(x.title)}</div></div></div>
-            <div class="skill-dots">${HSK.skills.map((s, i) => `<i style="${pr[i] ? `background:var(--s-${s.id})` : ""}" title="${s.name}${pr[i] ? " ✓" : ""}"></i>`).join("")}</div></a>`;
+          const pr = S.unitProgress(x.id), n = pr.filter(Boolean).length, ms = App.data.missionsOfUnit[x.id] || [];
+          return `<div class="unit-card"><a href="#/unit/${x.id}" style="color:inherit;text-decoration:none">
+            <div class="u-top"><span class="u-icon">${x.icon}</span><div><div class="u-no">Unit ${x.no} · ${x.words.length} kata · ${x.grammar.length} grammar ${n === 6 ? "· <span style='color:var(--good)'>✓</span>" : ""}</div><div class="u-title">${u.esc(x.title)}</div></div></div></a>
+            <div class="u-missions">${ms.map((m) => `<a href="#/misi/${m.id}" class="${S.missionDone(m.id) ? "done" : ""}" title="${u.esc(m.can)}">${S.missionDone(m.id) ? "✓" : m.icon} ${u.esc(m.title)}</a>`).join("")}</div>
+            <div class="skill-dots">${HSK.skills.map((s, i) => `<i style="${pr[i] ? `background:var(--s-${s.id})` : ""}" title="${s.name}${pr[i] ? " ✓" : ""}"></i>`).join("")}</div></div>`;
         }).join("")}</div>
       </div>
 
@@ -57,13 +61,13 @@ App.views.kurikulum = {
           <h2>⏱️ Template 30 menit/hari</h2>
           <table class="tbl"><tr><th>Menit</th><th>Kegiatan</th><th>Skill</th></tr>
             <tr><td>0–8</td><td>Review kartu SRS jatuh tempo</td><td>🃏</td></tr>
-            <tr><td>8–16</td><td>Unit: kosakata baru / pola grammar</td><td>🃏 🧩</td></tr>
-            <tr><td>16–22</td><td>Unit: dialog membaca + kuis mendengar</td><td>📖 🎧</td></tr>
-            <tr><td>22–27</td><td>Shadowing 5 kalimat + kuis nada</td><td>🗣️ 🎧</td></tr>
+            <tr><td>8–12</td><td>Misi: baca masalah, siapkan kosakata (arti + contoh)</td><td>🎯 🃏</td></tr>
+            <tr><td>12–18</td><td>Misi: pahami pola grammar</td><td>🧩</td></tr>
+            <tr><td>18–27</td><td>Misi: tantangan + ucapkan kalimatnya</td><td>🏁 🗣️</td></tr>
             <tr><td>27–30</td><td>Tulis 3–5 hanzi baru</td><td>✍️</td></tr></table>
           <h3 style="margin-top:14px">Ritme mingguan</h3>
-          <table class="tbl"><tr><td><b>Sen–Jum</b></td><td>Maju 1 skill/hari di unit aktif (≈ 1 unit per 6–7 hari).</td></tr>
-            <tr><td><b>Sabtu</b></td><td>Ulangi kuis skill yang skornya terendah; review SRS ekstra.</td></tr>
+          <table class="tbl"><tr><td><b>Sen–Jum</b></td><td>1 misi per hari (41 misi ≈ 8–9 minggu).</td></tr>
+            <tr><td><b>Sabtu</b></td><td>Latihan skill unit yang sedang aktif: Membaca, Mendengar, Menulis hanzi; review SRS ekstra.</td></tr>
             <tr><td><b>Minggu</b></td><td>Imersi santai: lagu/kartun/drama Mandarin dengan subtitle → catat di <a href="#/jurnal">Jurnal</a>.</td></tr></table>
         </div>
         <div class="card">
@@ -87,7 +91,7 @@ App.views.kurikulum = {
         <h2>🕸️ Cara menghitung profil 6 skill</h2>
         <table class="tbl">
           <tr><td>🃏 Kosakata</td><td>Rata-rata kekuatan memori 300 kata: kata baru di SRS = 25%, naik linier sampai 100% saat interval review ≥ ${S.MASTER_DAYS} hari.</td></tr>
-          <tr><td>🧩 Grammar</td><td>Poin grammar dari unit yang kuis grammarnya lulus (≥ 80%), dibobot jumlah poin.</td></tr>
+          <tr><td>🧩 Grammar</td><td>Poin grammar yang dikuasai (misinya selesai atau kuis grammar unit lulus) ÷ ${App.data.grammarCount}; yang baru dicoba dihitung setengah skor terbaik.</td></tr>
           <tr><td>📖 Membaca · 🎧 Mendengar · 🗣️ Berbicara</td><td>Rata-rata status per unit (lulus = 100%, belum lulus = setengah skor terbaik).</td></tr>
           <tr><td>✍️ Menulis</td><td>Jumlah hanzi yang lulus kuis menulis ÷ ${App.data.charCount} karakter unik HSK 1.</td></tr>
         </table>
@@ -108,7 +112,7 @@ App.views.kurikulum = {
     function est() {
       const m = Math.max(5, +estInput.value || 30);
       let acc = 0, date = u.dayKey();
-      const rows = [{ name: "Fase 0", hours: 8 }, ...HSK.levels.slice(0, 6).map((l) => ({ name: `HSK ${l.level}`, hours: l.hours }))];
+      const rows = HSK.levels.slice(0, 6).map((l) => ({ name: `HSK ${l.level}`, hours: l.hours }));
       tbl.innerHTML = `<tr><th>Jenjang</th><th>±Jam</th><th>Minggu</th><th>Perkiraan selesai</th></tr>` + rows.map((r) => {
         const days = Math.ceil((r.hours * 60) / m); acc += days; date = u.addDays(u.dayKey(), acc);
         return `<tr><td>${r.name}</td><td>${r.hours}</td><td>${Math.ceil(days / 7)}</td><td>${u.fmtDay(date, true).split(", ")[1]}</td></tr>`;

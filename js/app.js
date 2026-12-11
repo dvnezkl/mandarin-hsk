@@ -1,6 +1,6 @@
 /* =========================================================
    Router + bootstrap
-   Rute: #/  #/kurikulum  #/unit/:id/:tab  #/review  #/lab/:bagian
+   Rute: #/  #/misi/:id/:langkah  #/progres/:tab  #/kurikulum  #/unit/:id/:tab  #/review  #/lab/:bagian
          #/jurnal  #/pengaturan
    ========================================================= */
 (function () {
@@ -9,6 +9,8 @@
 
   const routes = {
     "": ["dashboard", App.views.dashboard],
+    misi: ["misi", App.views.misi],
+    progres: ["progres", App.views.progres],
     kurikulum: ["kurikulum", App.views.kurikulum],
     unit: ["kurikulum", App.views.unit],
     review: ["review", App.views.review],

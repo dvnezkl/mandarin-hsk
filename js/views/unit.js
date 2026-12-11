@@ -17,6 +17,7 @@ App.views.unit = (function () {
     App.refreshChrome();
   }
   function findExample(un, hz) {
+    const mx = App.data.exampleFor(hz); if (mx) return mx;
     for (const g of un.grammar) for (const ex of g.examples) if (u.cleanZh(ex[0]).includes(hz)) return [u.cleanZh(ex[0]), ex[1], ex[2]];
     for (const l of un.dialogue.lines) if (l[1].includes(hz)) return [l[1], l[2], l[3]];
     return null;
@@ -372,5 +373,5 @@ App.views.unit = (function () {
     loadHW().then(load).catch(() => msg("⚠️ Modul penulisan butuh koneksi internet (Hanzi Writer dari CDN). Sambungkan internet lalu buka tab ini lagi."));
   }
 
-  return { render };
+  return { render, formulaHTML };
 })();

@@ -11,11 +11,12 @@ App.store = (function () {
   const fresh = () => ({
     version: 1,
     created: u.dayKey(),
-    settings: { dailyGoal: 30, ttsRate: 0.8, voiceURI: "", showPinyin: true, examDate: "", theme: "auto", reverseCards: false },
+    settings: { dailyGoal: 30, ttsRate: 0.8, voiceURI: "", showPinyin: true, examDate: "", theme: "auto", reverseCards: false, missionHints: true },
     days: {},        // "YYYY-MM-DD": { sec:{skill:detik}, flags:{}, reviews:0, newWords:0 }
     units: {},       // unitId: { vocab:{done}, grammar:{best,done}, reading:{...}, ... }
     srs: {},         // hanzi: { ef, int, reps, due, lapses, added, last }
-    phase0: {},      // id: true
+    phase0: {},      // (lama, tidak dipakai lagi — Fase 0 kini halaman Acuan)
+    missions: {},    // missionId: { done, best, attempts, at }
     writing: {},     // karakter: { passed, mistakes, at }
     speaking: {},    // teks: skor terbaik (0..100)
     log: []          // { id, date, skill, min, note }
@@ -51,6 +52,7 @@ App.store = (function () {
     for (const l of S.log) if (l.date === k && l.skill in out) out[l.skill] += l.min * 60;
     return out;
   }
+  const MASTER_DAYS = 21; // kata "dikuasai" bila interval review ≥ 21 hari
   const ACTIVE_MIN = 5; // menit minimum agar hari dihitung aktif
   function isActive(k) { return daySeconds(k) >= ACTIVE_MIN * 60; }
   function streak() {
@@ -104,6 +106,30 @@ App.store = (function () {
   }
   const unitDone = (id) => unitProgress(id).every(Boolean);
 
+  /* ---------- misi harian ---------- */
+  function missionState(id) { if (!S.missions) S.missions = {}; return S.missions[id] || null; }
+  const missionDone = (id) => !!(missionState(id) && missionState(id).done);
+  function recordMission(id, score, passMark = 0.8) {
+    if (!S.missions) S.missions = {};
+    const st = S.missions[id] || (S.missions[id] = { done: false, best: 0, attempts: 0 });
+    st.attempts++; st.best = Math.max(st.best, score);
+    const was = st.done;
+    if (score >= passMark) { st.done = true; if (!st.at) st.at = u.dayKey(); }
+    save();
+    return !was && st.done;
+  }
+  /* status grammar: "done" (misinya selesai / kuis grammar unit lulus), "partial", "none" */
+  function grammarStatus(gid) {
+    const D = App.data, m = D.missionOfGrammar[gid];
+    const ust = (S.units[D.grammarUnit[gid]] || {}).grammar;
+    if ((m && missionDone(m.id)) || (ust && ust.done)) return "done";
+    if ((m && missionState(m.id)) || (ust && ust.attempts)) return "partial";
+    return "none";
+  }
+  function grammarDoneCount() { return Object.keys(App.data.grammarById).filter((g) => grammarStatus(g) === "done").length; }
+  /* status kata: "none" | "learning" | "mastered" */
+  function wordStatus(hz) { const c = S.srs[hz]; return !c ? "none" : c.int >= MASTER_DAYS ? "mastered" : "learning"; }
+
   /* ---------- SRS (SM-2 disederhanakan) ---------- */
   function addToSRS(hz) {
     if (S.srs[hz]) return false;
@@ -135,7 +161,6 @@ App.store = (function () {
     const today = u.dayKey();
     return Object.entries(S.srs).filter(([, c]) => c.due <= today).map(([hz]) => hz);
   }
-  const MASTER_DAYS = 21;
   function vocabStats() {
     const all = Object.values(S.srs);
     return {
@@ -153,7 +178,13 @@ App.store = (function () {
     for (const w of D.words) { const c = S.srs[w.hz]; if (c) vocab += c.int >= MASTER_DAYS ? 1 : 0.25 + 0.75 * (c.int / MASTER_DAYS); }
     vocab /= D.words.length;
     let grammar = 0;
-    for (const un of D.units) { const st = (S.units[un.id] || {}).grammar; if (st) grammar += un.grammar.length * (st.done ? 1 : st.best * 0.5); }
+    for (const un of D.units) {
+      const st = (S.units[un.id] || {}).grammar;
+      for (const g of un.grammar) {
+        const m = D.missionOfGrammar[g.id], ms = m && missionState(m.id);
+        grammar += grammarStatus(g.id) === "done" ? 1 : Math.max(st ? st.best * 0.5 : 0, ms ? ms.best * 0.5 : 0);
+      }
+    }
     grammar /= D.grammarCount;
     const avg = (sk) => D.units.reduce((s, un) => { const st = (S.units[un.id] || {})[sk]; return s + (st ? (st.done ? 1 : st.best * 0.5) : 0); }, 0) / n;
     const passed = Object.values(S.writing).filter((w) => w.passed).length;
@@ -186,6 +217,7 @@ App.store = (function () {
   return {
     get state() { return S; }, save, SKILLS, day, daySeconds, daySkillSeconds, isActive, streak, longestStreak, flag, incFlag,
     track, unit, skillState, recordSkill, unitProgress, unitDone,
+    missionState, missionDone, recordMission, grammarStatus, grammarDoneCount, wordStatus,
     addToSRS, grade, preview, dueCards, vocabStats, MASTER_DAYS, mastery,
     addLog, removeLog, exportJSON, importJSON, reset, ACTIVE_MIN
   };

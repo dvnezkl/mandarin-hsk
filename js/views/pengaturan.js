@@ -56,7 +56,7 @@ App.views.pengaturan = {
       <div class="card" style="margin-top:16px">
         <h2>📘 Panduan singkat sistem ini</h2>
         <div class="grid g3">
-          <div><h3>1 · Alur</h3><p class="small">Fase 0 (Lab Pinyin) → Unit 1–15 HSK 1. Setiap unit punya 6 tab skill. Kerjakan berurutan kiri→kanan; tombol <b>Lanjutkan belajar</b> di dashboard selalu membawamu ke langkah berikutnya.</p></div>
+          <div><h3>1 · Alur</h3><p class="small">1 hari = 1 <b>misi</b> (41 misi = seluruh isi HSK 1, urut unit). Tiap misi: 🎯 Masalah → 🧰 Kosakata → 🧩 Pola → 🏁 Tantangan → 🗣️ Ucapkan. Tombol <b>Lanjutkan belajar</b> di dashboard selalu membawamu ke misi berikutnya. <b>📘 Acuan</b> = referensi nada/pinyin/hanzi untuk dibuka kapan saja; <b>📈 Tracker</b> = daftar kata & grammar yang sudah dipelajari.</p></div>
           <div><h3>2 · Konsistensi</h3><p class="small">Buka aplikasi tiap hari & selesaikan <b>Misi Hari Ini</b>. Hari dihitung aktif bila ≥ ${S.ACTIVE_MIN} menit. Jaga 🔥 streak — target realistis lebih baik daripada target besar yang ditinggalkan.</p></div>
           <div><h3>3 · Review dulu</h3><p class="small">Selalu mulai dari <b>Review SRS</b>. Jangan menumpuk kartu jatuh tempo — 10 menit review harian lebih efektif dari 1 jam seminggu sekali.</p></div>
           <div><h3>4 · Ucapkan keras</h3><p class="small">Setiap kata & kalimat: dengar → tirukan keras-keras. Nada adalah bagian dari kata. Pakai Tone Scope bila ragu.</p></div>

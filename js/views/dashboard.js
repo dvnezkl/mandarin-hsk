@@ -5,9 +5,9 @@ App.views = App.views || {};
 
 /* Langkah berikutnya dalam kurikulum (dipakai di beberapa halaman) */
 App.nextStep = function () {
-  const S = App.store, st = S.state;
-  const p0 = HSK.phase0.find((p) => !st.phase0[p.id]);
-  if (p0) return { title: `Fase 0 · ${p0.title}`, sub: p0.goal, href: `#/lab/${p0.anchor}`, icon: p0.icon };
+  const S = App.store;
+  const m = App.data.missions.find((x) => !S.missionDone(x.id));
+  if (m) return { title: `Misi ${m.no} · ${m.title}`, sub: m.can, href: `#/misi/${m.id}`, icon: m.icon, mission: m };
   for (const un of App.data.units) {
     const prog = S.unitProgress(un.id);
     const k = prog.indexOf(false);
@@ -28,31 +28,42 @@ App.views.dashboard = {
     const vs = S.vocabStats(), next = App.nextStep();
     const sec = S.daySeconds(today);
 
+    const M = next.mission, doneToday = (d.flags.missionDone || 0) > 0;
+    const lastDone = App.data.missions.filter((x) => S.missionDone(x.id) && S.missionState(x.id).at === today).pop();
     const missions = [];
     if (vs.learning > 0) missions.push({ title: `Review kartu SRS`, sub: vs.due ? `${vs.due} kartu jatuh tempo hari ini` : `Semua kartu sudah direview ✓`, href: "#/review", done: vs.due === 0, icon: "🃏" });
-    missions.push({ title: next.title, sub: next.sub, href: next.href, done: (d.flags.skillDone || 0) > 0, icon: next.icon });
-    missions.push({ title: "Kuis nada (10 soal)", sub: "Latih telinga membedakan 4 nada", href: "#/lab/quiz", done: !!d.flags.toneQuiz, icon: "🎵" });
-    missions.push({ title: "Shadowing 5 kalimat", sub: `${Math.min(5, d.flags.speak || 0)}/5 — dengar, tirukan, rekam`, href: next.href.startsWith("#/unit") ? next.href.replace(/\/[a-z]+$/, "/speaking") : "#/lab/scope", done: (d.flags.speak || 0) >= 5, icon: "🗣️" });
+    missions.push({ title: doneToday ? `Misi hari ini selesai: ${lastDone ? lastDone.title : ""}` : `Selesaikan misi: ${M ? M.title : next.title}`, sub: doneToday ? "Mau lanjut? Misi berikutnya sudah menunggu." : "Pecahkan masalah dengan kosakata & grammar baru", href: next.href, done: doneToday, icon: "🎯" });
+    missions.push({ title: "Ucapkan 5 kalimat (shadowing)", sub: `${Math.min(5, d.flags.speak || 0)}/5 — dengar, tirukan, rekam`, href: lastDone ? `#/misi/${lastDone.id}/ucapkan` : M ? `#/misi/${M.id}/ucapkan` : "#/lab/scope", done: (d.flags.speak || 0) >= 5, icon: "🗣️" });
     missions.push({ title: `Belajar ${goal} menit`, sub: `${Math.floor(sec / 60)} menit tercatat (otomatis + jurnal)`, href: "#/jurnal", done: sec >= goal * 60, icon: "⏱️" });
     const doneCount = missions.filter((m) => m.done).length;
 
     const wod = App.data.words[(u.diffDays("2026-01-01", today) % App.data.words.length + App.data.words.length) % App.data.words.length];
     const examDays = st.settings.examDate ? u.diffDays(today, st.settings.examDate) : null;
-    const unitsDone = App.data.units.filter((x) => S.unitDone(x.id)).length;
-    const gramDone = App.data.units.reduce((s, x) => s + ((st.units[x.id] || {}).grammar?.done ? x.grammar.length : 0), 0);
+    const gramDone = S.grammarDoneCount();
+    const misDone = App.data.missions.filter((x) => S.missionDone(x.id)).length;
     const totalSec = Object.keys(st.days).reduce((s, k) => s + Object.values(st.days[k].sec).reduce((a, b) => a + b, 0), 0) + st.log.reduce((s, l) => s + l.min * 60, 0);
 
     el.innerHTML = `
       <div class="page-head">
         <div><div class="crumb">${u.fmtDay(today, true)}</div>
         <h1><span class="zh">${greet[0]}</span>! ${greet[1]} 👋</h1>
-        <p>Konsisten sedikit setiap hari mengalahkan banyak sekali-sekali. Selesaikan misi hari ini.</p></div>
+        <p>Hari ini kamu punya satu masalah untuk dipecahkan. Selesaikan misinya, lalu ulangi kartu SRS.</p></div>
         ${examDays !== null && examDays >= 0 ? `<div class="pill accent" style="font-size:.9rem;padding:6px 12px">🎯 Ujian HSK dalam <b>&nbsp;${examDays}&nbsp;</b> hari</div>` : ""}
       </div>
 
+      ${M ? `<a class="card today-mission" href="#/misi/${M.id}">
+        <div class="tm-ic">${M.icon}</div>
+        <div class="tm-main"><div class="mis-label">🎯 MISI ${M.no} DARI ${App.data.missions.length} · HSK 1 · UNIT ${App.data.unitById[M.unit].no}${doneToday ? " · BONUS" : ""}</div>
+          <h2 style="margin:4px 0 6px">${u.esc(M.title)}</h2>
+          <p class="mis-story" style="margin:0 0 8px">${u.esc(M.problem)}</p>
+          <div class="small"><b>Target:</b> ${u.esc(M.can)}</div>
+          <div class="tool-chips" style="margin-top:8px">${M.words.slice(0, 12).map((hz) => `<span class="tool-chip"><span class="zh">${hz}</span><small>${u.esc(String(App.data.wordMap[hz].mean).split(/[;(]/)[0].trim())}</small></span>`).join("")}</div></div>
+        <div class="tm-go"><span class="btn primary">${S.missionState(M.id) ? "▶ Lanjutkan misi" : "▶ Mulai misi"}</span><span class="small faint">±20 menit</span></div></a>`
+      : `<div class="card today-mission"><div class="tm-ic">🎓</div><div class="tm-main"><h2>Semua ${App.data.missions.length} misi HSK 1 selesai!</h2><p class="muted">${u.esc(next.sub)}</p></div><div class="tm-go"><a class="btn primary" href="${next.href}">Lanjut</a></div></div>`}
+
       <div class="grid g2">
         <div class="card">
-          <div class="card-title"><h2>✅ Misi Hari Ini</h2><span class="pill ${doneCount === missions.length ? "good" : ""}">${doneCount}/${missions.length}</span></div>
+          <div class="card-title"><h2>✅ Rutinitas Hari Ini</h2><span class="pill ${doneCount === missions.length ? "good" : ""}">${doneCount}/${missions.length}</span></div>
           ${missions.map((m) => `<a class="mission ${m.done ? "done" : ""}" href="${m.href}">
             <span class="chk">${m.done ? "✓" : ""}</span><span style="font-size:1.3rem">${m.icon}</span>
             <span><div class="m-title">${u.esc(m.title)}</div><div class="m-sub">${u.esc(m.sub)}</div></span><span class="go">›</span></a>`).join("")}
@@ -63,7 +74,7 @@ App.views.dashboard = {
             <div>
               <h3 style="margin-bottom:4px">Progres hari ini</h3>
               <p class="muted small" style="margin:0 0 10px">Waktu dihitung otomatis saat kamu aktif di halaman pelajaran (berhenti jika tidak ada aktivitas 90 detik).</p>
-              <a class="btn primary" href="${next.href}">▶ Lanjutkan belajar</a>
+              <div class="row"><a class="btn primary" href="${next.href}">▶ Lanjutkan belajar</a><a class="btn" href="#/lab">📘 Acuan nada</a></div>
             </div>
             <div class="streak"><div class="num">🔥${S.streak()}</div><div class="lbl">hari beruntun</div><div class="lbl" style="margin-top:4px">Terbaik: ${S.longestStreak()}</div></div>
           </div>
@@ -78,10 +89,10 @@ App.views.dashboard = {
       </div>
 
       <div class="grid g4" style="margin-top:16px">
-        <div class="card stat"><div class="k">🃏 Kata di SRS</div><div class="v">${vs.learning}<small> / 300</small></div><div class="progress"><i style="width:${vs.learning / 3}%"></i></div></div>
+        <a class="card stat" href="#/progres/kata"><div class="k">🃏 Kata dipelajari ›</div><div class="v">${vs.learning}<small> / 300</small></div><div class="progress"><i style="width:${vs.learning / 3}%"></i></div></a>
         <div class="card stat"><div class="k">🏆 Kata dikuasai (≥${S.MASTER_DAYS} hari)</div><div class="v">${vs.mastered}<small> / 300</small></div><div class="progress good"><i style="width:${vs.mastered / 3}%"></i></div></div>
-        <div class="card stat"><div class="k">🧩 Poin grammar lulus</div><div class="v">${gramDone}<small> / ${App.data.grammarCount}</small></div><div class="progress"><i style="width:${(gramDone / App.data.grammarCount) * 100}%"></i></div></div>
-        <div class="card stat"><div class="k">📚 Unit selesai · total waktu</div><div class="v">${unitsDone}<small> / ${App.data.units.length} · ${u.fmtMin(totalSec)}</small></div><div class="progress"><i style="width:${(unitsDone / App.data.units.length) * 100}%"></i></div></div>
+        <a class="card stat" href="#/progres/grammar"><div class="k">🧩 Grammar dikuasai ›</div><div class="v">${gramDone}<small> / ${App.data.grammarCount}</small></div><div class="progress"><i style="width:${(gramDone / App.data.grammarCount) * 100}%"></i></div></a>
+        <a class="card stat" href="#/progres/misi"><div class="k">🎯 Misi selesai · total waktu ›</div><div class="v">${misDone}<small> / ${App.data.missions.length} · ${u.fmtMin(totalSec)}</small></div><div class="progress"><i style="width:${(misDone / App.data.missions.length) * 100}%"></i></div></a>
       </div>
 
       <div class="grid g2" style="margin-top:16px">

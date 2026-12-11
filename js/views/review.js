@@ -37,7 +37,7 @@ App.views.review = {
     const due = u.shuffle(S.dueCards()).slice(0, 80);
     if (!cards.length) {
       area.innerHTML = `<div class="card" style="text-align:center;padding:40px"><div style="font-size:3rem">🌱</div><h2>Belum ada kartu</h2>
-        <p class="muted">Kartu masuk SRS saat kamu menyelesaikan <b>Mode Belajar</b> di tab Kosakata sebuah unit.</p><a class="btn primary" href="${App.nextStep().href}">Mulai belajar</a></div>`;
+        <p class="muted">Kartu masuk SRS saat kamu mengerjakan langkah <b>🧰 Kosakata</b> sebuah misi.</p><a class="btn primary" href="${App.nextStep().href}">Mulai misi</a></div>`;
       return;
     }
     if (!due.length) {

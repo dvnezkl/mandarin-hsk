@@ -111,5 +111,31 @@ App.data = (function () {
   const charCount = seen.size;
   /* kata yang memuat karakter tertentu */
   function wordsWithChar(c) { return words.filter((w) => w.hz.includes(c)); }
-  return { units, words, wordMap, unitById, unitChars, grammarCount, charCount, wordsWithChar };
+
+  /* ---------- misi harian (penyajian berbasis masalah atas isi HSK yang sama) ---------- */
+  const grammarById = {}, grammarUnit = {};
+  for (const u of units) for (const g of u.grammar) { grammarById[g.id] = g; grammarUnit[g.id] = u.id; }
+  const missions = (HSK.missions || []).map((m, i) => Object.assign({ no: i + 1 }, m));
+  const missionById = {}, missionOfWord = {}, missionOfGrammar = {}, missionsOfUnit = {};
+  for (const m of missions) {
+    missionById[m.id] = m;
+    (missionsOfUnit[m.unit] = missionsOfUnit[m.unit] || []).push(m);
+    m.words.forEach((w) => { missionOfWord[w] = m; });
+    m.grammar.forEach((g) => { missionOfGrammar[g] = m; });
+    m.sentences = m.tasks.filter((t) => t[0] === "build").map((t) => ({ zh: t[2].replace(/\s+/g, ""), py: t[3], id: t[4] }));
+  }
+  /* contoh pemakaian kata dalam kalimat: [hanzi, pinyin, arti] */
+  function exampleFor(hz) {
+    const m = missionOfWord[hz];
+    const hit = (zh) => zh.includes(hz);
+    if (m) { const s = m.sentences.find((x) => hit(x.zh)); if (s) return [s.zh, s.py, s.id]; }
+    for (const mm of missions) { const s = mm.sentences.find((x) => hit(x.zh)); if (s) return [s.zh, s.py, s.id]; }
+    for (const u of units) {
+      for (const g of u.grammar) for (const ex of g.examples) { const zh = ex[0].replace(/\s+/g, ""); if (hit(zh)) return [zh, ex[1], ex[2]]; }
+      for (const l of u.dialogue.lines) if (hit(l[1])) return [l[1], l[2], l[3]];
+    }
+    return null;
+  }
+  return { units, words, wordMap, unitById, unitChars, grammarCount, charCount, wordsWithChar,
+    grammarById, grammarUnit, missions, missionById, missionOfWord, missionOfGrammar, missionsOfUnit, exampleFor };
 })();

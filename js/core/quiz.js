@@ -13,7 +13,7 @@ App.quiz = (function () {
     return Object.assign({ type: "mcq", prompt, options: order.map((i) => opts[i]), answer: order.indexOf(0) }, extra);
   }
 
-  function run(root, items, { title = "", passMark = 0.8, onFinish, onRetry } = {}) {
+  function run(root, items, { title = "", passMark = 0.8, onFinish, onRetry, passText } = {}) {
     let i = 0, correct = 0, answered = false;
     const wrong = [];
     root.innerHTML = `<div class="quiz">
@@ -61,16 +61,17 @@ App.quiz = (function () {
         <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm o-clear">↺ Ulang</button><button class="btn primary sm o-check">Periksa</button></div>`;
       const zone = u.$(".order-zone", area), bk = u.$(".order-bank", area);
       bank.forEach((b) => {
-        const el = u.h(`<button class="tok">${u.esc(b.t)}</button>`);
+        const g = it.gloss && it.gloss(b.t);
+        const el = u.h(`<button class="tok" data-t="${u.esc(b.t)}">${u.esc(b.t)}${g ? `<small class="tok-g">${g}</small>` : ""}</button>`);
         el.onclick = () => { if (answered) return; (el.parentNode === bk ? zone : bk).appendChild(el); };
         bk.appendChild(el);
       });
       u.$(".o-clear", area).onclick = () => { if (!answered) u.$$(".tok", zone).forEach((t) => bk.appendChild(t)); };
       u.$(".o-check", area).onclick = () => {
         if (answered) return;
-        const got = u.$$(".tok", zone).map((t) => t.textContent).join("");
+        const got = u.$$(".tok", zone).map((t) => t.dataset.t).join("");
         const ok = got === it.tokens.join("");
-        if (!ok) it.explain = `Jawaban: <span class="zh">${u.esc(it.tokens.join(""))}</span>` + (it.explain0 ? ` — ${it.explain0}` : "");
+        if (!ok) it.explain = `Jawaban: <span class="zh">${u.esc(it.answerText || it.tokens.join(""))}</span>` + (it.explain0 ? ` — ${it.explain0}` : "");
         else it.explain = it.explain0 || "";
         u.$(".o-check", area).disabled = true;
         feedback(ok, it);
@@ -84,10 +85,10 @@ App.quiz = (function () {
       cnt.textContent = "Selesai";
       body.innerHTML = `<div class="quiz-end">
         <div class="big-score" style="color:var(--${pass ? "good" : "warn"})">${Math.round(score * 100)}%</div>
-        <p>${correct} dari ${items.length} benar. ${pass ? "🎉 Lulus! Skill ini ditandai selesai." : `Butuh ≥ ${Math.round(passMark * 100)}% untuk lulus. Coba lagi — pengulangan adalah kuncinya.`}</p>
+        <p>${correct} dari ${items.length} benar. ${pass ? (passText || "🎉 Lulus! Skill ini ditandai selesai.") : `Butuh ≥ ${Math.round(passMark * 100)}% untuk lulus. Coba lagi — pengulangan adalah kuncinya.`}</p>
         ${wrong.length ? `<details style="text-align:left;margin:10px 0"><summary class="muted">Lihat ${wrong.length} soal yang salah</summary><ul>${wrong.map((w) => `<li>${w.reviewText || w.prompt}</li>`).join("")}</ul></details>` : ""}
         <div class="row" style="justify-content:center"><button class="btn q-retry">↺ Ulangi</button></div></div>`;
-      u.$(".q-retry", body).onclick = () => onRetry ? onRetry() : run(root, u.shuffle(items), { title, passMark, onFinish, onRetry });
+      u.$(".q-retry", body).onclick = () => onRetry ? onRetry() : run(root, u.shuffle(items), { title, passMark, onFinish, onRetry, passText });
       onFinish && onFinish(score, pass);
     }
 

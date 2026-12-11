@@ -1,14 +1,13 @@
 /* =========================================================
-   Halaman: Lab Pinyin & Nada (Fase 0)
+   Halaman: Acuan Pinyin, Nada & Hanzi (referensi — dibuka kapan saja)
    Bagian: tones · quiz · scope · initials · finals · syllables · sandhi · hanzi
    ========================================================= */
 App.views = App.views || {};
 App.views.lab = (function () {
   const u = App.u, S = App.store, C = App.charts;
 
-  function doneBtn(id) {
-    const ok = S.state.phase0[id];
-    return `<button class="btn sm ${ok ? "good" : ""}" data-p0="${id}">${ok ? "✓ Selesai" : "Tandai selesai"}</button>`;
+  function doneBtn() {
+    return `<button class="btn sm" data-top title="Kembali ke atas">↑</button>`;
   }
 
   function render(el, params) {
@@ -18,12 +17,12 @@ App.views.lab = (function () {
       ["finals", "🔡 Final"], ["syllables", "🧮 Tabel"], ["sandhi", "🔁 Perubahan Nada"], ["hanzi", "🖌️ Dasar Hanzi"]
     ];
     el.innerHTML = `
-      <div class="page-head"><div><h1>🎵 Lab Pinyin & Nada <span class="pill">Fase 0</span></h1>
-        <p>Pinyin = sistem tulisan Latin untuk bunyi Mandarin. Satu suku kata = <b>inisial + final + nada</b>. Kuasai ini dulu sebelum HSK 1.</p></div></div>
+      <div class="page-head"><div><h1>📘 Acuan Pinyin, Nada & Hanzi</h1>
+        <p>Halaman <b>referensi</b> — buka kapan saja sebagai pengingat, tidak perlu “diselesaikan”. Satu suku kata = <b>inisial + final + nada</b>. Kuis Nada & Tone Scope bisa dipakai untuk pemanasan sebelum misi.</p></div></div>
       <div class="tabs" style="position:sticky;top:0;background:var(--bg);z-index:5">${sec.map(([a, n]) => `<button class="tab" data-a="${a}">${n}</button>`).join("")}</div>
 
       <section id="sec-tones" class="card">
-        <div class="card-title"><h2>🎵 0.1 — Empat Nada + Nada Netral</h2>${doneBtn("p0-tones")}</div>
+        <div class="card-title"><h2>🎵 Empat Nada + Nada Netral</h2>${doneBtn("p0-tones")}</div>
         <div class="callout" style="margin-bottom:14px">Mandarin adalah bahasa <b>tonal</b>: tinggi-rendah suara mengubah arti. <span class="zh">妈 mā</span> (ibu) ≠ <span class="zh">马 mǎ</span> (kuda) ≠ <span class="zh">骂 mà</span> (memarahi). Anggap nada sebagai bagian dari ejaan, bukan hiasan.</div>
         <div class="tone-cards">${HSK.tones.map((t) => `<div class="tone-card">${C.toneContour(t.chao, { cls: t.color })}
           <div class="mk t${t.n}">${t.mark}</div><b class="small">${t.name}</b><p class="small muted" style="margin:4px 0 0">${t.tip}</p></div>`).join("")}</div>
@@ -35,7 +34,7 @@ App.views.lab = (function () {
       </section>
 
       <section id="sec-quiz" class="card">
-        <div class="card-title"><h2>🎯 Kuis Nada</h2><span class="small muted">Lulus ≥ 80% → Fase 0.1 selesai</span></div>
+        <div class="card-title"><h2>🎯 Kuis Nada</h2><span class="small muted">Pemanasan telinga — ulangi kapan saja</span></div>
         <div id="tq"><p class="muted">10 soal: 7 suku kata tunggal + 3 kata dua suku kata dari kosakata HSK 1. Jawab dengan tombol <kbd>1</kbd>–<kbd>4</kbd>.</p>
           <button class="btn primary" id="tqStart">Mulai kuis nada</button></div>
       </section>
@@ -53,13 +52,13 @@ App.views.lab = (function () {
       </section>
 
       <section id="sec-initials" class="card">
-        <div class="card-title"><h2>🔤 0.2 — Inisial (声母, bunyi awal)</h2>${doneBtn("p0-initials")}</div>
+        <div class="card-title"><h2>🔤 Inisial (声母, bunyi awal)</h2>${doneBtn("p0-initials")}</div>
         <div class="callout info" style="margin-bottom:12px">Pasangan kunci: <b>b/p, d/t, g/k</b> dibedakan oleh <b>hembusan udara</b> (taruh tisu di depan mulut — p/t/k membuat tisu bergerak). Kelompok <b>zh ch sh r</b> = lidah digulung; <b>z c s</b> = lidah datar; <b>j q x</b> = lidah rendah, bibir tersenyum.</div>
         <div class="sound-grid">${HSK.initials.map((x) => `<button class="sound" data-say="${x.ex}"><span><b>${x.p}</b><span class="zh">${x.ex}</span> <span class="small muted">${x.py}</span></span><small>${x.tip}</small></button>`).join("")}</div>
       </section>
 
       <section id="sec-finals" class="card">
-        <div class="card-title"><h2>🔡 0.3 — Final (韵母, bunyi akhir)</h2>${doneBtn("p0-finals")}</div>
+        <div class="card-title"><h2>🔡 Final (韵母, bunyi akhir)</h2>${doneBtn("p0-finals")}</div>
         <div class="callout info" style="margin-bottom:12px">Aturan tulis: suku kata tanpa inisial memakai <b>y/w</b> (i → yi, u → wu, ü → yu, ia → ya, ua → wa). Setelah <b>j q x y</b>, <b>ü ditulis u</b> (ju = jü). Bedakan <b>-n</b> (lidah di gusi) vs <b>-ng</b> (pangkal lidah, seperti "ng").</div>
         <div class="sound-grid">${HSK.finals.map((x) => `<button class="sound" data-say="${x.ex}"><span><b>${x.p}</b><span class="zh">${x.ex}</span> <span class="small muted">${x.py}</span></span>${x.tip ? `<small>${x.tip}</small>` : ""}</button>`).join("")}</div>
       </section>
@@ -71,14 +70,14 @@ App.views.lab = (function () {
       </section>
 
       <section id="sec-sandhi" class="card">
-        <div class="card-title"><h2>🔁 0.4 — Perubahan Nada (变调)</h2>${doneBtn("p0-sandhi")}</div>
+        <div class="card-title"><h2>🔁 Perubahan Nada (变调)</h2>${doneBtn("p0-sandhi")}</div>
         <p class="muted">Aturan otomatis saat berbicara — seperti "compiler optimization": tulisan pinyin di kamus tetap nada asli, tetapi pengucapannya berubah.</p>
         <div class="grid g2">${HSK.sandhi.map((r) => `<div class="card" style="margin:0"><h3>${r.rule}</h3><p class="small muted">${r.desc}</p>
           ${r.ex.map((e) => `<div class="ex-line"><button class="icon-btn" data-say="${e[0]}">🔊</button><div><span class="zh" style="font-size:1.2rem">${e[0]}</span> <span class="small">${e[1]}</span> <b class="small" style="color:var(--accent)">${e[2]}</b></div></div>`).join("")}</div>`).join("")}</div>
       </section>
 
       <section id="sec-hanzi" class="card">
-        <div class="card-title"><h2>🖌️ 0.5 — Dasar Hanzi: Goresan & Radikal</h2>${doneBtn("p0-hanzi")}</div>
+        <div class="card-title"><h2>🖌️ Dasar Hanzi: Goresan & Radikal</h2>${doneBtn("p0-hanzi")}</div>
         <p class="muted">Hanzi bukan gambar acak — ia dibangun dari <b>goresan</b> (stroke) → <b>komponen/radikal</b> → <b>karakter</b>, seperti komponen → modul → sistem.</p>
         <h3>8 goresan dasar</h3>
         <div class="stroke-grid">${HSK.strokes.map((s) => `<div class="card"><svg viewBox="0 0 60 60" width="60" height="60">${`<path d="${s.path}"/>`}</svg><div class="zh"><b>${s.name}</b></div><div class="small muted">${s.desc}</div></div>`).join("")}</div>
@@ -94,15 +93,8 @@ App.views.lab = (function () {
     u.$$(".tabs .tab", el).forEach((b) => b.onclick = () => u.$(`#sec-${b.dataset.a}`, el).scrollIntoView({ behavior: "smooth", block: "start" }));
     if (params[0]) setTimeout(() => { const t = u.$(`#sec-${params[0]}`, el); t && t.scrollIntoView({ block: "start" }); }, 30);
 
-    /* tandai selesai Fase 0 */
-    u.$$("[data-p0]", el).forEach((b) => b.onclick = () => {
-      const id = b.dataset.p0;
-      if (id === "p0-tones" && !S.state.phase0[id]) { u.toast("Selesaikan Kuis Nada dengan skor ≥ 80% untuk menandai ini."); u.$("#sec-quiz", el).scrollIntoView({ behavior: "smooth" }); return; }
-      S.state.phase0[id] = !S.state.phase0[id];
-      if (S.state.phase0[id]) S.incFlag("skillDone");
-      S.save(); b.className = `btn sm ${S.state.phase0[id] ? "good" : ""}`; b.textContent = S.state.phase0[id] ? "✓ Selesai" : "Tandai selesai";
-      if (S.state.phase0[id]) u.toast("✅ Pelajaran Fase 0 selesai!");
-    });
+    /* tombol ↑ kembali ke atas */
+    u.$$("[data-top]", el).forEach((b) => b.onclick = () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
     /* putar urutan 4 nada */
     u.$$("[data-seq]", el).forEach((b) => b.onclick = async () => { for (const c of b.dataset.seq) { await App.audio.speak(c, { rate: 0.7 }); await new Promise((r) => setTimeout(r, 300)); } });
@@ -152,9 +144,8 @@ App.views.lab = (function () {
         items.push({ type: "mcq", prompt: "Kombinasi nada dua suku kata?", say: w.hz, options: arr.map((o) => o.split("-").map((n) => lbl(n)).join(" + ")), answer: arr.indexOf(key),
           explain: `<span class="zh">${w.hz}</span> ${u.pyHTML(w.py)} — ${u.esc(w.mean)}`, reviewText: `${w.hz} ${w.py} → ${key}` });
       });
-      App.quiz.run(area, u.shuffle(items), { passMark: 0.8, onRetry: start, onFinish: (sc, pass) => {
+      App.quiz.run(area, u.shuffle(items), { passMark: 0.8, onRetry: start, passText: "🎉 Telingamu sudah peka terhadap nada!", onFinish: (sc, pass) => {
         S.flag("toneQuiz");
-        if (pass && !S.state.phase0["p0-tones"]) { S.state.phase0["p0-tones"] = true; S.incFlag("skillDone"); S.save(); u.toast("✅ Fase 0.1 (Nada) selesai!"); const b = u.$('[data-p0="p0-tones"]', el); if (b) { b.className = "btn sm good"; b.textContent = "✓ Selesai"; } }
         App.refreshChrome();
       } });
     };

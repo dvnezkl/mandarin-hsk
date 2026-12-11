@@ -36,8 +36,9 @@ Jika suara tidak keluar, buka *Windows Settings → Time & language → Speech �
 ```mermaid
 flowchart LR
   subgraph DATA["📦 Data (js/data)"]
-    CUR[curriculum.js<br/>jenjang · Fase 0 · pinyin · radikal]
+    CUR[curriculum.js<br/>jenjang · acuan pinyin · radikal]
     H1[hsk1-a.js + hsk1-b.js<br/>15 unit · 300 kata · 55 grammar · dialog]
+    MI[missions.js<br/>41 misi harian berbasis masalah]
   end
   subgraph CORE["⚙️ Inti (js/core)"]
     ST[store.js<br/>state · SRS SM-2 · pelacak waktu · metrik]
@@ -46,8 +47,8 @@ flowchart LR
     CH[charts.js<br/>radar · heatmap · bar · garis]
   end
   subgraph VIEWS["🖥️ Halaman (js/views)"]
-    D[Hari Ini] --- K[Kurikulum] --- U[Unit: 6 skill]
-    R[Review SRS] --- L[Lab Pinyin] --- J[Jurnal] --- P[Pengaturan]
+    D[Hari Ini] --- M[Misi] --- T[Tracker] --- U[Unit: 6 skill]
+    R[Review SRS] --- L[Acuan] --- K[Kurikulum] --- J[Jurnal] --- P[Pengaturan]
   end
   DATA --> CORE --> VIEWS
   ST <--> LS[(localStorage<br/>+ ekspor JSON)]
@@ -57,7 +58,7 @@ flowchart LR
 |---|---|---|
 | **Data** | File JS statis berisi kurikulum | Untuk menambah HSK 2, cukup tambahkan file data dengan format yang sama |
 | **Inti** | State, SRS, audio, kuis, grafik | Vanilla JS, tanpa framework atau library (kecuali Hanzi Writer via CDN) |
-| **Halaman** | 7 halaman, router berbasis hash | `#/unit/h1u03/grammar`, `#/lab/scope`, dst. |
+| **Halaman** | 9 halaman, router berbasis hash | `#/misi/m05/pola`, `#/progres/kata`, `#/unit/h1u03/grammar`, `#/lab/scope`, dst. |
 | **Penyimpanan** | `localStorage` | Backup dan pindah perangkat lewat *Pengaturan → Ekspor/Impor JSON* |
 
 ---
@@ -68,8 +69,8 @@ flowchart LR
 
 | Level | Kata kumulatif | Kata baru | Ujian | Status di aplikasi |
 |---|---|---|---|---|
-| **Fase 0** | – | – | – | ✅ Pinyin, nada, perubahan nada, dasar hanzi |
-| **HSK 1** | 300 | +300 | Tertulis ±40 mnt, tanpa tes lisan | ✅ 15 unit lengkap |
+| **Acuan** | – | – | – | ✅ Referensi pinyin, nada, perubahan nada, dasar hanzi (dibuka kapan saja) |
+| **HSK 1** | 300 | +300 | Tertulis ±40 mnt, tanpa tes lisan | ✅ 15 unit · 41 misi harian |
 | HSK 2 | 500 | +200 | Tertulis ±60 mnt | 🔜 berikutnya |
 | HSK 3 | 1.000 | +500 | Tertulis + **lisan wajib** | 🔜 |
 | HSK 4 | 2.000 | +1.000 | Tertulis + lisan | 🔜 |
@@ -78,6 +79,23 @@ flowchart LR
 | HSK 7–9 | 11.000 | +5.600 | Ujian gabungan | – |
 
 > ⚠️ Daftar HSK 1 di sini adalah **300 kata versi HSK 3.0 resmi**. Ini bukan daftar lama HSK 2.0 (150 kata) dan bukan draf 2021 (500 kata). Jumlah soal dan nilai lulus format baru belum dipublikasikan lengkap per Desember 2026. Cek ke pusat ujian.
+
+### 🎯 Misi harian: 1 hari = 1 masalah
+
+Isi HSK 1 (300 kata, 55 poin grammar, urutan 15 unit) **tidak diubah**. Yang diubah adalah cara penyajiannya:
+setiap unit dipecah menjadi 2–3 misi, dan setiap misi adalah satu masalah nyata yang harus dipecahkan.
+Ceritanya: kamu Andi (安迪), insinyur Indonesia yang mulai bekerja dengan tim dari Tiongkok.
+
+| Langkah | Isi |
+|---|---|
+| 🎯 Masalah | Situasi + target hari itu + daftar “misi selesai bila kamu bisa…” |
+| 🧰 Kosakata | Kata HSK yang dibutuhkan, dengan arti Indonesia, urutan goresan, dan kalimat contoh pemakaiannya |
+| 🧩 Pola | Pola grammar dalam bentuk rumus + contoh + kesalahan umum |
+| 🏁 Tantangan | Susun kalimat (kepingan kata ada bantuan pinyin & arti) dan tanggapi lawan bicara. Lulus ≥ 80% = misi selesai |
+| 🗣️ Ucapkan | Shadowing kalimat-kalimat yang baru disusun |
+
+Validasi data: setiap kata HSK 1 muncul tepat di satu misi, semua 55 grammar terpakai, dan setiap kalimat tantangan hanya memakai kata yang sudah dipelajari sampai misi itu.
+Halaman **📈 Tracker** menampilkan status setiap kata (belum / dipelajari / dikuasai, jadwal review), contoh pemakaiannya, dan status setiap poin grammar.
 
 ### HSK 1: 15 unit tematik
 
