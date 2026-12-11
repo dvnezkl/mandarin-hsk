@@ -87,7 +87,7 @@ flowchart LR
 
 Isi HSK 1 (300 kata, 55 poin grammar, urutan 15 unit) **tidak diubah**. Yang diubah adalah cara penyajiannya:
 setiap unit dipecah menjadi 2–3 misi, dan setiap misi adalah satu masalah nyata yang harus dipecahkan.
-Ceritanya: kamu Andi (安迪), insinyur Indonesia yang mulai bekerja dengan tim dari Tiongkok.
+Ceritanya: kamu Devin (nama Mandarin 戴文 Dài Wén), insinyur Indonesia yang mulai bekerja dengan tim dari Tiongkok.
 
 | Langkah | Isi |
 |---|---|

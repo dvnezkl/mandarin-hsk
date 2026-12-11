@@ -25,7 +25,7 @@ App.views.misi = (function () {
   function gloss(t) {
     const W = D().wordMap;
     if (W[t]) return `${u.esc(W[t].py)}<br>${u.esc(short(W[t].mean))}`;
-    if (HSK.names && HSK.names[t]) return `${u.esc(HSK.names[t])}`;
+    if (HSK.names && HSK.names[t]) return `${u.esc(HSK.namePy?.[t] || "")}<br>${u.esc(HSK.names[t])}`;
     if (/^[零一二三四五六七八九十百千两]+$/.test(t)) return [...t].map((c) => W[c] ? W[c].py : c).join(" ");
     return "";
   }
@@ -40,7 +40,7 @@ App.views.misi = (function () {
       <div class="page-head"><div><h1>🎯 Misi Harian</h1>
         <p>1 hari = 1 misi. Setiap misi adalah <b>masalah nyata</b> yang harus kamu selesaikan dengan kosakata & grammar HSK 1. Isinya tetap 300 kata & ${D().grammarCount} poin grammar HSK 1, dibagi per unit.</p></div>
         <div class="pill ${done === ms.length ? "good" : "accent"}" style="font-size:.9rem;padding:6px 12px">✅ ${done} / ${ms.length} misi</div></div>
-      <div class="callout info" style="margin-bottom:14px">📖 Ceritanya: kamu <b>Andi (安迪)</b>, insinyur Indonesia yang mulai bekerja dengan tim dari Tiongkok. Rekanmu <b>王小月 (Wang Xiaoyue)</b>.
+      <div class="callout info" style="margin-bottom:14px">📖 Ceritanya: kamu, <b>Devin</b>, dengan nama Mandarin <b>戴文 Dài Wén</b>, insinyur Indonesia yang mulai bekerja dengan tim dari Tiongkok. Rekanmu <b>王小月 (Wang Xiaoyue)</b>.
         Alur tiap misi: <b>🎯 Masalah → 🧰 Kosakata → 🧩 Pola → 🏁 Tantangan → 🗣️ Ucapkan</b>. Lupa nada/pinyin? Buka <a href="#/lab">📘 Acuan</a>.</div>
       ${D().units.map((un) => {
         const list = D().missionsOfUnit[un.id] || [];

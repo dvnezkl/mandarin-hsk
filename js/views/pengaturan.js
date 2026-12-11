@@ -25,7 +25,7 @@ App.views.pengaturan = {
             <select id="voice">${voices.map((v) => `<option value="${u.esc(v.voiceURI)}" ${v.voiceURI === set.voiceURI ? "selected" : ""}>${u.esc(v.name)} (${v.lang})</option>`).join("")}<option value="${App.audio.ONLINE}" ${App.audio.usingOnline() ? "selected" : ""}>🌐 Audio online (cadangan, butuh internet)</option></select></label>
           <label class="field">Kecepatan suara: <b id="rateV">${set.ttsRate}</b>
             <input type="range" id="rate" min="0.4" max="1.2" step="0.05" value="${set.ttsRate}"></label>
-          <div><button class="btn" data-say="你好！我叫安迪，我是印尼人。很高兴认识你。">🔊 Tes suara</button></div>
+          <div><button class="btn" data-say="你好！我叫戴文，我是印尼人。很高兴认识你。">🔊 Tes suara</button></div>
           <label class="field">Tema
             <select id="theme"><option value="auto">Otomatis (ikut sistem)</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
           ${!voices.length ? `<div class="callout small">ℹ️ Browser ini tidak punya suara Mandarin, jadi aplikasi memakai <b>audio online</b> (butuh internet). Suara offline bisa ditambah lewat Windows: <b>Settings → Time & language → Speech → Add voices → Chinese (Simplified, China)</b>.</div>` : ""}

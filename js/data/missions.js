@@ -2,7 +2,7 @@
    MISI HARIAN — HSK 1 disajikan sebagai masalah nyata
    Isi tetap 100% HSK 3.0 Level 1: 300 kata & 55 poin grammar
    (urutan unit HSK dipertahankan). Setiap misi = 1 hari belajar.
-   Alur cerita: kamu "Andi" (安迪), insinyur Indonesia yang mulai
+   Alur cerita: kamu "Devin" (戴文), insinyur Indonesia yang mulai
    bekerja dengan tim dari Tiongkok (rekan: 王小月 Wang Xiaoyue).
 
    Format:
@@ -13,7 +13,9 @@
                  [ [jawaban_benar, arti], [salah, arti], [salah, arti] ], alasan ]
      ] }
    ========================================================= */
-HSK.names = { "安迪": "Andi (namamu)", "王小月": "Wang Xiaoyue (nama)", "王": "Wang (marga)", "印尼": "Indonesia", "北京": "Beijing", "雅加达": "Jakarta" };
+/* Nama Mandarin-mu: Devin → 戴文 Dài Wén (bukan 德文 Déwén, yang berarti "bahasa Jerman") */
+HSK.namePy = { "戴文": "Dài Wén", "王小月": "Wáng Xiǎoyuè", "王": "Wáng", "印尼": "Yìnní", "北京": "Běijīng", "雅加达": "Yǎjiādá" };
+HSK.names = { "戴文": "Devin (namamu)", "王小月": "Wang Xiaoyue (nama)", "王": "Wang (marga)", "印尼": "Indonesia", "北京": "Beijing", "雅加达": "Jakarta" };
 
 HSK.missions = [
   /* ---------------- Unit 1 ---------------- */
@@ -34,11 +36,11 @@ HSK.missions = [
     can: "Memakai kata ganti (saya, dia, mereka) dan kalimat “A adalah B” dengan 是.",
     words: ["他", "她", "它", "们", "我们", "你们", "他们", "她们", "它们", "是"], grammar: ["g-shi", "g-men"],
     tasks: [
-      ["build", "Perkenalkan dirimu: “Saya Andi.”", "我 是 安迪 。", "Wǒ shì Āndí.", "Saya Andi."],
+      ["build", "Perkenalkan dirimu: “Saya Devin.”", "我 是 戴文 。", "Wǒ shì Dài Wén.", "Saya Devin."],
       ["build", "Sapa seluruh tim sekaligus.", "你们 好 ！", "Nǐmen hǎo!", "Halo semuanya!"],
       ["build", "Tunjuk rekan perempuan: “Dia Wang Xiaoyue.”", "她 是 王小月 。", "Tā shì Wáng Xiǎoyuè.", "Dia (perempuan) Wang Xiaoyue."],
-      ["reply", "Seseorang memastikan namamu:", "你是安迪吗？", "Nǐ shì Āndí ma?", "Kamu Andi?",
-        [["是，我是安迪。", "Ya, saya Andi."], ["她是王小月。", "Dia Wang Xiaoyue."], ["你们好！", "Halo semuanya!"]], "Pertanyaan dengan 吗 dijawab 是 (ya) lalu ulangi kalimatnya."]
+      ["reply", "Seseorang memastikan namamu:", "你是戴文吗？", "Nǐ shì Dài Wén ma?", "Kamu Devin?",
+        [["是，我是戴文。", "Ya, saya Devin."], ["她是王小月。", "Dia Wang Xiaoyue."], ["你们好！", "Halo semuanya!"]], "Pertanyaan dengan 吗 dijawab 是 (ya) lalu ulangi kalimatnya."]
     ] },
   { id: "m03", unit: "h1u01", icon: "🙏", title: "Salah panggil nama",
     problem: "Kamu salah mengira orang dan salah memanggil nama. Kamu harus minta maaf, mengoreksi dengan “bukan”, dan bertanya dengan sopan.",
@@ -47,8 +49,8 @@ HSK.missions = [
     tasks: [
       ["build", "Kamu tidak yakin siapa yang bicara. Tanya dengan sopan: “Permisi, apakah Anda Wang Xiaoyue?”", "请问 ， 您 是 王小月 吗 ？", "Qǐngwèn, nín shì Wáng Xiǎoyuè ma?", "Permisi, apakah Anda Wang Xiaoyue?"],
       ["reply", "Seseorang mengira kamu orang lain:", "你是王小月吗？", "Nǐ shì Wáng Xiǎoyuè ma?", "Kamu Wang Xiaoyue?",
-        [["不是，我是安迪。", "Bukan, saya Andi."], ["是，我是王小月。", "Ya, saya Wang Xiaoyue."], ["没关系。", "Tidak apa-apa."]], "Kamu Andi, jadi jawab 不是 (bukan) lalu sebut namamu."],
-      ["build", "Koreksi: “Saya bukan Wang Xiaoyue, saya Andi.”", "我 不 是 王小月 ， 我 是 安迪 。", "Wǒ bú shì Wáng Xiǎoyuè, wǒ shì Āndí.", "Saya bukan Wang Xiaoyue, saya Andi."],
+        [["不是，我是戴文。", "Bukan, saya Devin."], ["是，我是王小月。", "Ya, saya Wang Xiaoyue."], ["没关系。", "Tidak apa-apa."]], "Kamu Devin, jadi jawab 不是 (bukan) lalu sebut namamu."],
+      ["build", "Koreksi: “Saya bukan Wang Xiaoyue, saya Devin.”", "我 不 是 王小月 ， 我 是 戴文 。", "Wǒ bú shì Wáng Xiǎoyuè, wǒ shì Dài Wén.", "Saya bukan Wang Xiaoyue, saya Devin."],
       ["reply", "Orang itu sadar salah dan berkata:", "对不起！", "Duìbuqǐ!", "Maaf!",
         [["没关系。", "Tidak apa-apa."], ["谢谢。", "Terima kasih."], ["你好吗？", "Apa kabar?"]], "Jawaban untuk 对不起 adalah 没关系 / 没事."],
       ["build", "Persilakan dia bicara: “Silakan, Bu.” (sopan)", "您 请 ！", "Nín qǐng!", "Silakan (Anda)!"]
@@ -63,7 +65,7 @@ HSK.missions = [
       ["build", "Sapa semua peserta rapat.", "大家 好 ！", "Dàjiā hǎo!", "Halo semuanya!"],
       ["build", "Tanyakan nama rekan baru.", "你 叫 什么 名字 ？", "Nǐ jiào shénme míngzi?", "Siapa namamu?"],
       ["reply", "Seorang manajer bertanya kepadamu:", "您叫什么名字？", "Nín jiào shénme míngzi?", "Siapa nama Anda?",
-        [["我叫安迪。", "Nama saya Andi."], ["我是谁？", "Saya siapa?"], ["大家好！", "Halo semuanya!"]], "Pola jawaban: 我 + 叫 + nama."],
+        [["我叫戴文。", "Nama saya Devin."], ["我是谁？", "Saya siapa?"], ["大家好！", "Halo semuanya!"]], "Pola jawaban: 我 + 叫 + nama."],
       ["build", "Ada orang yang belum kamu kenal. Tanya: “Dia siapa?”", "他 是 谁 ？", "Tā shì shéi?", "Dia siapa?"],
       ["build", "Sapa manajer laki-laki dengan sopan: “Halo, Pak Wang!”", "王 先生 ， 您 好 ！", "Wáng xiānsheng, nín hǎo!", "Pak Wang, halo!"]
     ] },
@@ -73,7 +75,7 @@ HSK.missions = [
     words: ["人", "中国", "国", "哪", "哪个", "汉语", "中文", "呢"], grammar: ["g-ne"],
     tasks: [
       ["reply", "Rekan baru bertanya:", "你是哪国人？", "Nǐ shì nǎ guó rén?", "Kamu orang negara mana?",
-        [["我是印尼人。", "Saya orang Indonesia."], ["我叫安迪。", "Nama saya Andi."], ["我是中国。", "Saya Tiongkok. (salah: kurang 人)"]], "Negara + 人 = orang dari negara itu."],
+        [["我是印尼人。", "Saya orang Indonesia."], ["我叫戴文。", "Nama saya Devin."], ["我是中国。", "Saya Tiongkok. (salah: kurang 人)"]], "Negara + 人 = orang dari negara itu."],
       ["build", "Jawab lalu tanya balik secara singkat: “Saya orang Indonesia, kamu?”", "我 是 印尼 人 ， 你 呢 ？", "Wǒ shì Yìnní rén, nǐ ne?", "Saya orang Indonesia, kalau kamu?"],
       ["build", "Tanyakan asal Bu Wang dengan sopan.", "请问 ， 您 是 哪 国 人 ？", "Qǐngwèn, nín shì nǎ guó rén?", "Permisi, Anda orang negara mana?"],
       ["reply", "Bu Wang menjawab dan bertanya balik:", "我是中国人，你呢？", "Wǒ shì Zhōngguó rén, nǐ ne?", "Saya orang Tiongkok, kalau kamu?",

@@ -86,7 +86,7 @@ App.hanzi = (function () {
       const pos = classify(t, prev); prev = t;
       const w = D().wordMap[t];
       let py = w ? w.py : "", mean = w ? short(w.mean) : "";
-      if (!w && HSK.names && HSK.names[t]) mean = HSK.names[t];
+      if (!w && HSK.names && HSK.names[t]) { mean = HSK.names[t]; py = HSK.namePy?.[t] || ""; }
       if (!w && !HSK.names?.[t]) { py = [...t].map((c) => info(c)?.[0] || "").join(" "); mean = [...t].map((c) => info(c) ? short(info(c)[1]) : "").join(" + "); }
       if (NUM.test(t) && !w) mean = "angka";
       return { t, pos, py, mean };

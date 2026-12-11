@@ -201,17 +201,17 @@ HSK.units.push(
     title: "Kenalan di kelas Mandarin",
     lines: [
       ["王老师","大家好！我姓王。你叫什么名字？","Dàjiā hǎo! Wǒ xìng Wáng. Nǐ jiào shénme míngzi?","Halo semua! Marga saya Wang. Siapa namamu?"],
-      ["安迪","老师好！我叫安迪。","Lǎoshī hǎo! Wǒ jiào Āndí.","Halo, Bu Guru! Nama saya Andi."],
+      ["戴文","老师好！我叫戴文。","Lǎoshī hǎo! Wǒ jiào Dài Wén.","Halo, Bu Guru! Nama saya Devin."],
       ["王老师","你是哪国人？","Nǐ shì nǎ guó rén?","Kamu orang negara mana?"],
-      ["安迪","我是印尼人。","Wǒ shì Yìnní rén.","Saya orang Indonesia."],
+      ["戴文","我是印尼人。","Wǒ shì Yìnní rén.","Saya orang Indonesia."],
       ["王老师","他是谁？","Tā shì shéi?","Dia siapa?"],
-      ["安迪","他是我同学，他也是印尼人。","Tā shì wǒ tóngxué, tā yě shì Yìnní rén.","Dia teman sekelas saya, dia juga orang Indonesia."],
+      ["戴文","他是我同学，他也是印尼人。","Tā shì wǒ tóngxué, tā yě shì Yìnní rén.","Dia teman sekelas saya, dia juga orang Indonesia."],
       ["王老师","认识你们很高兴！","Rènshi nǐmen hěn gāoxìng!","Senang berkenalan dengan kalian!"]
     ],
     questions: [
-      ["Nama pelajar itu…",["Andi","Wang","David"]],
-      ["Andi berasal dari…",["Indonesia","Tiongkok","Malaysia"]],
-      ["Teman sekelas Andi berasal dari…",["Indonesia juga","Tiongkok","tidak disebutkan"]]
+      ["Nama pelajar itu…",["Devin","Wang","David"]],
+      ["Devin berasal dari…",["Indonesia","Tiongkok","Malaysia"]],
+      ["Teman sekelas Devin berasal dari…",["Indonesia juga","Tiongkok","tidak disebutkan"]]
     ]
   }
 },
@@ -413,16 +413,16 @@ HSK.units.push(
     title: "Foto keluarga",
     lines: [
       ["小月","这是你的家人吗？","Zhè shì nǐ de jiārén ma?","Ini keluargamu?"],
-      ["安迪","是。我家有五口人：爸爸、妈妈、姐姐、弟弟和我。","Shì. Wǒ jiā yǒu wǔ kǒu rén: bàba, māma, jiějie, dìdi hé wǒ.","Ya. Keluargaku lima orang: ayah, ibu, kakak perempuan, adik laki-laki, dan aku."],
+      ["戴文","是。我家有五口人：爸爸、妈妈、姐姐、弟弟和我。","Shì. Wǒ jiā yǒu wǔ kǒu rén: bàba, māma, jiějie, dìdi hé wǒ.","Ya. Keluargaku lima orang: ayah, ibu, kakak perempuan, adik laki-laki, dan aku."],
       ["小月","你姐姐有孩子吗？","Nǐ jiějie yǒu háizi ma?","Kakakmu punya anak?"],
-      ["安迪","有，她有一个女儿。","Yǒu, tā yǒu yí ge nǚ'ér.","Punya, dia punya satu anak perempuan."],
+      ["戴文","有，她有一个女儿。","Yǒu, tā yǒu yí ge nǚ'ér.","Punya, dia punya satu anak perempuan."],
       ["小月","你有女朋友吗？","Nǐ yǒu nǚpéngyou ma?","Kamu punya pacar?"],
-      ["安迪","没有。我爱我的家！","Méiyǒu. Wǒ ài wǒ de jiā!","Tidak. Aku sayang keluargaku!"]
+      ["戴文","没有。我爱我的家！","Méiyǒu. Wǒ ài wǒ de jiā!","Tidak. Aku sayang keluargaku!"]
     ],
     questions: [
-      ["Keluarga Andi ada berapa orang?",["5","4","6"]],
-      ["Kakak perempuan Andi punya…",["satu anak perempuan","satu anak laki-laki","tidak punya anak"]],
-      ["Apakah Andi punya pacar?",["Tidak","Ya","Tidak disebutkan"]]
+      ["Keluarga Devin ada berapa orang?",["5","4","6"]],
+      ["Kakak perempuan Devin punya…",["satu anak perempuan","satu anak laki-laki","tidak punya anak"]],
+      ["Apakah Devin punya pacar?",["Tidak","Ya","Tidak disebutkan"]]
     ]
   }
 },
