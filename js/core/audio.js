@@ -173,6 +173,7 @@ App.audio = (function () {
 
 /* Delegasi global: elemen dengan data-say="…" akan dibacakan saat diklik */
 document.addEventListener("click", (e) => {
+  if (e.target.closest("[data-stroke], .stroke-box")) return; // ditangani App.strokes
   const el = e.target.closest("[data-say]");
   if (!el) return;
   e.stopPropagation();

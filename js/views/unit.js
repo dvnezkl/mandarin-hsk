@@ -64,7 +64,7 @@ App.views.unit = (function () {
   function vocab(body, un) {
     const inSRS = un.words.filter((w) => S.state.srs[w[0]]).length;
     body.innerHTML = `
-      <div class="callout info" style="margin-bottom:14px">Klik kartu untuk mendengar. Warna = nada:
+      <div class="callout info" style="margin-bottom:14px">Klik kartu untuk mendengar, klik <b>✍️</b> untuk melihat animasi urutan goresan. Warna = nada:
         <b class="t1">1 ˉ</b> · <b class="t2">2 ˊ</b> · <b class="t3">3 ˇ</b> · <b class="t4">4 ˋ</b> · <b class="t5">netral</b>.
         Alur: <b>Mode Belajar</b> (lihat semua kartu) → kata masuk SRS → <b>Uji Kosakata</b> (≥ 80%) untuk lulus.</div>
       <div class="row" style="margin-bottom:14px">
@@ -76,7 +76,8 @@ App.views.unit = (function () {
       <div id="vArea"><div class="word-grid">${un.words.map(([hz, py, mean, pos]) => `
         <div class="word" data-say="${hz}"><span class="tag-pos pos">${pos}</span>
           <div class="hz">${u.hzHTML(hz, py)}</div><div>${u.pyHTML(py)}</div><div class="mean">${u.esc(mean)}</div>
-          ${S.state.srs[hz] ? `<span class="srs-mark" title="Ada di SRS">🃏</span>` : ""}</div>`).join("")}</div></div>`;
+          ${S.state.srs[hz] ? `<span class="srs-mark" title="Ada di SRS">🃏</span>` : ""}
+          <button class="stroke-btn" data-stroke="${hz}" title="Lihat urutan goresan" aria-label="Urutan goresan ${hz}">✍️</button></div>`).join("")}</div></div>`;
 
     u.$("#playAll", body).onclick = async (e) => {
       const btn = e.currentTarget; btn.disabled = true;
@@ -97,8 +98,9 @@ App.views.unit = (function () {
         <div class="flash-card" data-say="${hz}">
           <div class="hz">${u.hzHTML(hz, py)}</div><div class="py">${u.pyHTML(py)}</div>
           <div class="mean">${u.esc(mean)} <span class="tag-pos">${pos}</span></div>
+          <div id="lmStrokes" class="flash-strokes"></div>
           ${ex ? `<div class="ex"><span class="zh">${u.esc(ex[0])}</span><br><span class="small">${u.esc(ex[1])}</span><br><span class="small faint">${u.esc(ex[2])}</span></div>` : ""}
-          <div class="small faint" style="margin-top:6px">klik kartu untuk mendengar lagi</div>
+          <div class="small faint" style="margin-top:6px">klik kartu untuk mendengar lagi · klik kotak goresan untuk mengulang animasi</div>
         </div>
         <div class="row" style="justify-content:center;margin-top:14px">
           <button class="btn" id="pv" ${i === 0 ? "disabled" : ""}>‹ Sebelumnya</button>
@@ -106,6 +108,7 @@ App.views.unit = (function () {
           <button class="btn primary" id="nx">${i === un.words.length - 1 ? "Selesai ✓" : "Berikutnya ›"}</button></div>
         <p class="small faint" style="margin-top:10px">Tips: ucapkan keras-keras setiap kata 2× sebelum lanjut. <kbd>→</kbd> berikutnya</p></div>`;
       App.audio.speak(hz);
+      App.strokes.mount(u.$("#lmStrokes", area), hz, py, { size: 92 });
       u.$("#pv", area).onclick = () => { i--; show(); };
       u.$("#nx", area).onclick = () => {
         if (i < un.words.length - 1) { i++; show(); return; }
@@ -293,18 +296,7 @@ App.views.unit = (function () {
   }
 
   /* =================== MENULIS =================== */
-  let hwLoading = null;
-  function loadHW() {
-    if (window.HanziWriter) return Promise.resolve();
-    if (hwLoading) return hwLoading;
-    hwLoading = new Promise((res, rej) => {
-      const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js";
-      s.onload = res; s.onerror = () => { hwLoading = null; rej(new Error("offline")); };
-      document.head.appendChild(s);
-    });
-    return hwLoading;
-  }
+  const loadHW = () => App.strokes.load();
 
   function writing(body, un) {
     const chars = App.data.unitChars[un.id];

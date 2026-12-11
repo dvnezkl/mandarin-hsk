@@ -231,7 +231,24 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .word .py { font-size: 1rem; font-weight: 600; }
 .word .mean { font-size: .88rem; color: var(--text-2); margin-top: 4px; }
 .word .pos { position: absolute; top: 8px; right: 8px; }
-.word .srs-mark { position: absolute; bottom: 8px; right: 10px; font-size: .75rem; }
+.word .srs-mark { position: absolute; bottom: 9px; right: 42px; font-size: .75rem; }
+.stroke-btn { position: absolute; bottom: 6px; right: 6px; width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2, var(--surface)); cursor: pointer; font-size: .9rem; line-height: 1; opacity: .75; }
+.stroke-btn:hover, .stroke-btn:focus-visible { opacity: 1; border-color: var(--accent, #ff6b6b); }
+
+/* ---------- animasi guratan ---------- */
+.stroke-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.stroke-cell { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.stroke-box { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; }
+.stroke-box svg.grid-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stroke-box .sb-in { position: relative; }
+.stroke-box .sb-err { display: grid; place-items: center; height: 100%; font: 500 2.4rem var(--font-kai); color: var(--text-2); }
+.stroke-py { font-weight: 600; font-size: .95rem; }
+.flash-strokes { margin: 6px 0 2px; }
+.flash-strokes:empty { display: none; }
+.modal-back { position: fixed; inset: 0; z-index: 200; background: rgba(0,0,0,.55); display: grid; place-items: center; padding: 16px; animation: fadeIn .15s ease; }
+.modal { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 22px 22px 18px; width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.modal-x { position: absolute; top: 10px; right: 10px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 .flash { max-width: 560px; margin: 0 auto; text-align: center; }
 .flash-card { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); padding: 34px 24px; min-height: 290px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; box-shadow: var(--shadow); cursor: pointer; }

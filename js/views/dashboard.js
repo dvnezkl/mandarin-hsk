@@ -71,7 +71,8 @@ App.views.dashboard = {
           <div class="row" style="align-items:flex-start;gap:16px">
             <button class="icon-btn wod-btn" data-say="${wod.hz}" title="Dengarkan">${u.esc(wod.hz)}</button>
             <div><div class="small faint">KATA HARI INI · Unit ${App.data.unitById[wod.unit].no}</div>
-              <div style="font-size:1.15rem">${u.pyHTML(wod.py)}</div><div class="muted">${u.esc(wod.mean)}</div></div>
+              <div style="font-size:1.15rem">${u.pyHTML(wod.py)}</div><div class="muted">${u.esc(wod.mean)}</div>
+              <button class="btn sm" data-stroke="${wod.hz}" style="margin-top:6px">✍️ Urutan goresan</button></div>
           </div>
         </div>
       </div>

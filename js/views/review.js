@@ -70,6 +70,7 @@ App.views.review = {
             <div id="back" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:6px">
               ${reverse ? `<div class="hz">${u.hzHTML(hz, w.py)}</div>` : ""}
               <div class="py">${u.pyHTML(w.py)}</div>${reverse ? "" : `<div class="mean">${u.esc(w.mean)}</div>`}
+              <div id="rvStrokes" class="flash-strokes"></div>
               <div class="small faint">Unit ${App.data.unitById[w.unit]?.no ?? "-"} · interval sekarang ${c.int} hari</div></div>
             <div id="hint" class="small faint" style="margin-top:10px">Ingat dulu artinya & bunyinya… lalu klik / tekan <kbd>Spasi</kbd></div>
           </div>
@@ -88,6 +89,7 @@ App.views.review = {
         shown = true;
         u.$("#back", area).classList.remove("hidden"); u.$("#hint", area).classList.add("hidden"); u.$("#grades", area).classList.remove("hidden");
         App.audio.speak(queue[0]);
+        App.strokes.mount(u.$("#rvStrokes", area), queue[0], App.data.wordMap[queue[0]]?.py, { size: 80 });
       }
       function gradeIt(g) {
         if (!shown) return;
