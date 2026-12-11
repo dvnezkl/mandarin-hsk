@@ -71,6 +71,7 @@ App.views.review = {
               ${reverse ? `<div class="hz">${u.hzHTML(hz, w.py)}</div>` : ""}
               <div class="py">${u.pyHTML(w.py)}</div>${reverse ? "" : `<div class="mean">${u.esc(w.mean)}</div>`}
               <div id="rvStrokes" class="flash-strokes"></div>
+              <div class="flash-bedah">${App.hanzi.breakdown(hz, { compact: true, family: false })}</div>
               <div class="small faint">Unit ${App.data.unitById[w.unit]?.no ?? "-"} · interval sekarang ${c.int} hari</div></div>
             <div id="hint" class="small faint" style="margin-top:10px">Ingat dulu artinya & bunyinya… lalu klik / tekan <kbd>Spasi</kbd></div>
           </div>

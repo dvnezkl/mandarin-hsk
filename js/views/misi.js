@@ -10,6 +10,16 @@ App.views.misi = (function () {
   const STEPS = [["masalah", "🎯", "Masalah"], ["kosakata", "🧰", "Kosakata"], ["pola", "🧩", "Pola"], ["tantangan", "🏁", "Tantangan"], ["ucapkan", "🗣️", "Ucapkan"]];
   const PUNCT = /^[，。！？、；：,.!?]+$/;
   const short = (m) => String(m).split(/[;(]/)[0].trim();
+  /* cari versi berspasi (per kata) dari sebuah kalimat di data misi/unit */
+  let spacedIdx = null;
+  function spaced(zh) {
+    if (!spacedIdx) {
+      spacedIdx = {};
+      for (const m of D().missions) for (const t of m.tasks) if (t[0] === "build") spacedIdx[t[2].replace(/\s+/g, "")] = t[2];
+      for (const un of D().units) for (const g of un.grammar) for (const e of g.examples) spacedIdx[e[0].replace(/\s+/g, "")] = e[0];
+    }
+    return spacedIdx[zh.replace(/\s+/g, "")] || [...zh].join(" ");
+  }
 
   /* pinyin + arti singkat untuk sebuah token (bantuan di kuis susun kalimat) */
   function gloss(t) {
@@ -105,7 +115,7 @@ App.views.misi = (function () {
   function tools(body, m, go) {
     const words = m.words.map((hz) => D().wordMap[hz]);
     body.innerHTML = `
-      <div class="callout info" style="margin-bottom:14px">Setiap kata ditunjukkan <b>dipakai di kalimat apa</b> dalam misi ini. Klik kartu untuk mendengar, <b>✍️</b> untuk urutan goresan.
+      <div class="callout info" style="margin-bottom:14px">Jangan hafal mentah: lihat <b>🧬 rumus kata</b> (makna tiap karakter) dan <b>dipakai di kalimat apa</b>. Klik kartu untuk mendengar, <b>✍️ / 🧬</b> untuk urutan goresan & bedah hanzi lengkap.
         Setelah semua kartu dilihat, kata masuk SRS.</div>
       <div class="row" style="margin-bottom:14px"><button class="btn primary" id="learn">▶ Kartu satu per satu (${words.length})</button><button class="btn" id="check">📝 Cek cepat arti</button>
         <span class="spacer"></span><span class="pill">${words.filter((w) => S.state.srs[w.hz]).length}/${words.length} di SRS</span></div>
@@ -114,7 +124,8 @@ App.views.misi = (function () {
         return `<div class="tool-word">
           <div class="word" data-say="${w.hz}"><span class="tag-pos pos">${w.pos}</span><div class="hz">${u.hzHTML(w.hz, w.py)}</div><div>${u.pyHTML(w.py)}</div><div class="mean">${u.esc(w.mean)}</div>
             <button class="stroke-btn" data-stroke="${w.hz}" title="Urutan goresan">✍️</button></div>
-          <div class="tool-ex">${ex ? `<div class="small faint">Dipakai di kalimat:</div>${sentenceHTML(...ex)}` : `<div class="small faint">Kata ini dipakai sebagai alat bantu di misi ini.</div>`}</div></div>`;
+          <div class="tool-ex"><button class="tool-f" data-stroke="${w.hz}" title="Buka bedah hanzi">${App.hanzi.formula(w.hz)} <span class="small faint">· detail ›</span></button>
+            ${ex ? `<div class="small faint" style="margin-top:6px">Dipakai di kalimat:</div>${App.hanzi.structure(spaced(ex[0]), { py: ex[1], id: ex[2] })}` : `<div class="small faint">Kata ini dipakai sebagai alat bantu di misi ini.</div>`}</div></div>`;
       }).join("")}</div>
       <div class="row" style="justify-content:space-between;margin-top:14px"><button class="btn" id="back">‹ Masalah</button><button class="btn primary" id="go">Lanjut: pola grammar ›</button></div></div>`;
     u.$("#go", body).onclick = () => { addWords(m); go(2); };
@@ -134,6 +145,7 @@ App.views.misi = (function () {
         <div class="quiz-top"><span class="small muted">${i + 1} / ${words.length}</span><div class="progress"><i style="width:${(i / words.length) * 100}%"></i></div></div>
         <div class="flash-card" data-say="${w.hz}"><div class="hz">${u.hzHTML(w.hz, w.py)}</div><div class="py">${u.pyHTML(w.py)}</div>
           <div class="mean"><span class="idb">ID</span> ${u.esc(w.mean)} <span class="tag-pos">${w.pos}</span></div><div id="fStrokes" class="flash-strokes"></div>
+          <div class="flash-bedah">${App.hanzi.breakdown(w.hz, { compact: true })}</div>
           ${ex ? `<div class="ex"><span class="zh">${u.esc(ex[0])}</span><br><span class="small">${u.esc(ex[1])}</span><br><span class="small faint">${u.esc(ex[2])}</span></div>` : ""}</div>
         <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="pv" ${i ? "" : "disabled"}>‹ Sebelumnya</button>
           ${ex ? `<button class="btn" data-say="${u.esc(ex[0])}">🔊 Kalimat</button>` : ""}<button class="btn primary" id="nx">${i === words.length - 1 ? "Selesai ✓" : "Berikutnya ›"}</button></div></div>`;
@@ -158,17 +170,45 @@ App.views.misi = (function () {
   }
 
   /* ---------- 3 · Pola grammar ---------- */
+  /* kalimat contoh dari data unit sudah dipisah per kata; kalimat misi juga */
+  function legendHTML() {
+    const L = [["subj", "kata ganti / nama"], ["obj", "kata benda"], ["time", "waktu"], ["verb", "kata kerja"], ["adj", "kata sifat"], ["place", "keterangan"], ["key", "kata tanya"], ["num", "angka / satuan"], ["part", "partikel"]];
+    return `<div class="st-legend">${L.map(([c, n]) => `<span class="st-tok mini c-${c}"><span class="st-lbl">${n}</span></span>`).join("")}</div>`;
+  }
+  function grammarCard(g, gi, m) {
+    const H = App.hanzi, qa = HSK.grammarQA && HSK.grammarQA[g.id];
+    const exZh = g.examples.map((e) => e[0]);
+    const qaZh = qa ? qa.pairs.flatMap((p) => [p[0], p[3]]) : [];
+    const words = H.wordsIn([...exZh, ...qaZh]);
+    const apps = m ? m.tasks.filter((t) => t[0] === "build" && H.applies(g.id, t[2])) : [];
+    return `<div class="card gp">
+      <div class="gp-head"><span class="pill accent">Pola ${gi + 1}</span><h3>${u.esc(g.title)}</h3><span class="spacer"></span>${statusPill(S.grammarStatus(g.id))}</div>
+      <div class="formula">${App.views.unit.formulaHTML(g.formula)}</div>
+      <p>${u.esc(g.explain)}</p>
+      ${qa ? `<div class="qa-box">
+        <div class="qa-cols">
+          <div class="qa-col q"><div class="qa-h">❓ Cara bertanya</div><div class="formula sm">${App.views.unit.formulaHTML(qa.ask)}</div></div>
+          <div class="qa-arrow">→</div>
+          <div class="qa-col a"><div class="qa-h">✅ Cara menjawab</div><div class="qa-ans">${u.esc(qa.answer)}</div></div>
+        </div>
+        <div class="small" style="margin:6px 0 4px">💡 ${u.esc(qa.rule)}</div>
+        ${qa.pairs.map((p) => `<div class="qa-pair"><div class="qa-tag q">Tanya</div>${H.structure(p[0], { py: p[1], id: p[2] })}<div class="qa-tag a">Jawab</div>${H.structure(p[3], { py: p[4], id: p[5] })}</div>`).join("")}
+      </div>` : ""}
+      <h4 class="gp-sub">🔧 Struktur contoh kalimat</h4>
+      ${g.examples.map((ex) => H.structure(ex[0], { py: ex[1], id: ex[2] })).join("")}
+      ${words.length ? `<h4 class="gp-sub">🧰 Kata yang dipakai pola ini</h4><div class="tool-chips">${words.map((w) => `<button class="tool-chip ${m && m.words.includes(w.hz) ? "hl" : ""}" data-say="${w.hz}" title="${u.esc(w.py)}"><span class="zh">${w.hz}</span><small>${u.esc(short(w.mean))}</small></button>`).join("")}</div>
+        ${m ? `<div class="small faint" style="margin-top:4px">Bertanda warna = kata baru di misi ini.</div>` : ""}` : ""}
+      ${apps.length ? `<h4 class="gp-sub">🏁 Pola ini kamu terapkan di tantangan misi ini</h4>${apps.map((t) => `<div class="small muted" style="margin-top:6px">🎬 ${u.esc(t[1])}</div>${H.structure(t[2], { py: t[3], id: t[4] })}`).join("")}` : ""}
+      ${(g.mistakes || []).length ? `<h4 class="gp-sub">⚠️ Kesalahan umum</h4>` : ""}
+      ${(g.mistakes || []).map((x) => `<div class="mistake"><span class="x">✗</span><span class="zh">${u.esc(x[0])}</span><span class="v">✓</span><span class="zh">${u.esc(x[1])}</span><span class="why">💡 ${u.esc(x[2])}</span></div>`).join("")}
+    </div>`;
+  }
   function patterns(body, m, go) {
     const gs = m.grammar.map((id) => D().grammarById[id]);
     body.innerHTML = `
-      <div class="callout info" style="margin-bottom:14px">Grammar Mandarin = <b>urutan kata</b>, seperti rumus. Inilah pola yang dibutuhkan untuk menyelesaikan masalah hari ini.</div>
-      <div id="pArea">${gs.map((g, gi) => `<div class="card gp">
-        <div class="gp-head"><span class="pill accent">Pola ${gi + 1}</span><h3>${u.esc(g.title)}</h3><span class="spacer"></span>${statusPill(S.grammarStatus(g.id))}</div>
-        <div class="formula">${App.views.unit.formulaHTML(g.formula)}</div>
-        <p>${u.esc(g.explain)}</p>
-        ${g.examples.map((ex) => sentenceHTML(u.cleanZh(ex[0]), ex[1], ex[2])).join("")}
-        ${(g.mistakes || []).map((x) => `<div class="mistake"><span class="x">✗</span><span class="zh">${u.esc(x[0])}</span><span class="v">✓</span><span class="zh">${u.esc(x[1])}</span><span class="why">💡 ${u.esc(x[2])}</span></div>`).join("")}
-      </div>`).join("")}
+      <div class="callout info" style="margin-bottom:14px">Grammar Mandarin = <b>urutan kata</b>, seperti rumus. Untuk setiap pola kamu lihat: <b>cara bertanya → cara menjawab</b>, <b>struktur kalimat</b> (warna = jenis kata), <b>kata yang dipakai</b>, dan <b>di mana pola ini kamu terapkan</b> di tantangan hari ini.
+        ${legendHTML()}</div>
+      <div id="pArea">${gs.map((g, gi) => grammarCard(g, gi, m)).join("")}
       <div class="row" style="justify-content:space-between"><button class="btn" id="back">‹ Kosakata</button>
         <span class="row"><button class="btn" id="try">📝 Coba pola (${gs.reduce((s, g) => s + g.quiz.length, 0)} soal)</button><button class="btn primary" id="go">Hadapi tantangan ›</button></span></div></div>`;
     u.$("#go", body).onclick = () => go(3);
@@ -217,7 +257,7 @@ App.views.misi = (function () {
       const all = zh.split(" "), toks = all.filter((x) => !PUNCT.test(x)), full = all.join("");
       return { type: "order", prompt: `<div class="mis-sit">🎬 ${u.esc(sit)}</div><div class="small muted" style="margin-top:6px">Susun kepingan kata menjadi kalimat Mandarin:</div>`,
         tokens: toks, answerText: full, gloss: hints ? gloss : null,
-        explain0: `<span class="zh">${u.esc(full)}</span> <button class="btn sm" data-say="${u.esc(full)}">🔊</button><br>${u.esc(py)}<br><span class="idb">ID</span> ${u.esc(id)}`,
+        explain0: `<div style="margin-top:6px">${App.hanzi.structure(zh, { py, id })}</div>`,
         reviewText: `${u.esc(sit)} → <span class="zh">${u.esc(full)}</span> (${u.esc(id)})` };
     }
     const [, sit, say, py, id, opts, why] = t;
@@ -267,5 +307,5 @@ App.views.misi = (function () {
     });
   }
 
-  return { render, missionCard };
+  return { render, missionCard, grammarCard, legendHTML, spaced };
 })();

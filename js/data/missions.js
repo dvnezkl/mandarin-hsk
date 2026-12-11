@@ -532,6 +532,7 @@ HSK.missions = [
       ["build", "“Dia masih di kantor.”", "他 还 在 公司 。", "Tā hái zài gōngsī.", "Dia masih di kantor."],
       ["reply", "Rekan baru memastikan:", "你是印尼人，对不对？", "Nǐ shì Yìnní rén, duì bu duì?", "Kamu orang Indonesia, kan?",
         [["对，我是印尼人。", "Benar, saya orang Indonesia."], ["对不对，我是。", "(salah)"], ["不对，我是印尼人。", "(kontradiktif)"]], "对 = benar; 对不对 = “benar tidak? / kan?”."],
+      ["build", "Pastikan data rekan barumu: “Kamu orang Tiongkok, kan?”", "你 是 中国 人 ， 对 不 对 ？", "Nǐ shì Zhōngguó rén, duì bu duì?", "Kamu orang Tiongkok, kan?"],
       ["build", "Tanya: “Kamu masih punya pertanyaan?”", "你 还 有 问题 吗 ？", "Nǐ hái yǒu wèntí ma?", "Kamu masih ada pertanyaan?"],
       ["build", "Tutup hari: “Senang berkenalan dengan kalian, sampai besok!”", "认识 你们 很 高兴 ， 明天 见 ！", "Rènshi nǐmen hěn gāoxìng, míngtiān jiàn!", "Senang berkenalan dengan kalian, sampai besok!"]
     ] }

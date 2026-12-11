@@ -6,6 +6,7 @@ App.views = App.views || {};
 App.views.progres = (function () {
   const u = App.u, S = App.store;
   const filt = { status: "all", unit: "all", q: "" };   // diingat selama sesi
+  let gfilt = "all";
 
   const WSTAT = { none: ["○ Belum", ""], learning: ["◐ Dipelajari", "warn"], mastered: ["● Dikuasai", "good"] };
   function dueText(hz) {
@@ -69,7 +70,7 @@ App.views.progres = (function () {
         lastUnit = w.unit;
         return `${head}<div class="tr-row">
           <button class="tr-hz" data-say="${w.hz}" title="Dengar">${u.hzHTML(w.hz, w.py)}</button>
-          <div class="tr-main"><div>${u.pyHTML(w.py)} <span class="tag-pos">${w.pos}</span></div><div class="tr-mean"><span class="idb">ID</span> ${u.esc(w.mean)}</div>
+          <div class="tr-main"><div>${u.pyHTML(w.py)} <span class="tag-pos">${w.pos}</span></div><div class="tr-mean"><span class="idb">ID</span> ${u.esc(w.mean)}</div><button class="tool-f sm" data-stroke="${w.hz}">${App.hanzi.formula(w.hz)}</button>
             ${ex ? `<div class="tr-ex"><button class="icon-btn sm" data-say="${u.esc(ex[0])}">🔊</button><span><span class="zh">${u.esc(ex[0])}</span> <span class="small muted">${u.esc(ex[1])}</span><br><span class="small faint">${u.esc(ex[2])}</span></span></div>` : ""}</div>
           <div class="tr-side"><span class="pill ${WSTAT[s][1]}">${WSTAT[s][0]}</span><div class="small faint">${dueText(w.hz)}</div>
             ${m ? `<a class="small" href="#/misi/${m.id}">${m.icon} Misi ${m.no}</a>` : ""}
@@ -84,18 +85,48 @@ App.views.progres = (function () {
 
   /* ---------- Grammar ---------- */
   function grammar(body) {
-    const D = App.data, F = App.views.unit.formulaHTML;
+    const D = App.data, F = App.views.unit.formulaHTML, H = App.hanzi;
     const pill = (s) => s === "done" ? `<span class="pill good">● Dikuasai</span>` : s === "partial" ? `<span class="pill warn">◐ Sedang dilatih</span>` : `<span class="pill">○ Belum</span>`;
-    body.innerHTML = `<p class="small muted">Status “dikuasai” = misinya selesai (atau kuis grammar unit lulus). Klik 🔊 untuk mendengar contoh.</p>` +
-      D.units.map((un) => `<h3 class="tr-unit">${un.icon} Unit ${un.no} · ${u.esc(un.title)}</h3>` + un.grammar.map((g) => {
-        const m = D.missionOfGrammar[g.id], ex = g.examples[0], zh = u.cleanZh(ex[0]);
-        return `<div class="tr-row g">
-          <div class="tr-main"><div class="row" style="gap:8px"><b>${u.esc(g.title)}</b></div>
-            <div class="formula sm" style="margin:6px 0">${F(g.formula)}</div>
-            <div class="small muted">${u.esc(g.explain)}</div>
-            <div class="tr-ex"><button class="icon-btn sm" data-say="${u.esc(zh)}">🔊</button><span><span class="zh">${u.esc(zh)}</span> <span class="small muted">${u.esc(ex[1])}</span><br><span class="small faint"><span class="idb">ID</span> ${u.esc(ex[2])}</span></span></div></div>
-          <div class="tr-side">${pill(S.grammarStatus(g.id))}${m ? `<a class="small" href="#/misi/${m.id}/pola">${m.icon} Misi ${m.no}</a>` : ""}</div></div>`;
-      }).join("")).join("");
+    const qaIds = Object.keys(HSK.grammarQA || {});
+    const qaDone = qaIds.filter((g) => S.grammarStatus(g) === "done").length;
+    const doneSet = new Set(D.missions.filter((m) => S.missionDone(m.id)).map((m) => m.id));
+    body.innerHTML = `
+      <div class="grid g2" style="margin-bottom:10px">
+        <div class="callout info">❓ <b>Pola tanya yang sudah bisa kamu jawab:</b> ${qaDone} / ${qaIds.length}. Setiap pola tanya menunjukkan <b>cara bertanya → cara menjawab</b>.</div>
+        <div class="callout info">🏁 <b>Penerapan</b> = berapa kalimat di tantangan misi yang memakai pola itu (dari misi yang sudah selesai / semua misi).</div>
+      </div>
+      ${App.views.misi.legendHTML()}
+      <div class="row" style="margin:8px 0"><div class="seg">${[["all", "Semua"], ["qa", "Pola tanya"], ["done", "Dikuasai"], ["todo", "Belum"]].map(([k, n]) => `<button class="seg-b ${gfilt === k ? "active" : ""}" data-g="${k}">${n}</button>`).join("")}</div></div>
+      <div id="gList"></div>`;
+    const draw = () => {
+      u.$("#gList", body).innerHTML = D.units.map((un) => {
+        const rows = un.grammar.filter((g) => {
+          const st = S.grammarStatus(g.id);
+          return gfilt === "all" || (gfilt === "qa" && HSK.grammarQA[g.id]) || (gfilt === "done" && st === "done") || (gfilt === "todo" && st !== "done");
+        });
+        if (!rows.length) return "";
+        return `<h3 class="tr-unit">${un.icon} Unit ${un.no} · ${u.esc(un.title)}</h3>` + rows.map((g) => {
+          const m = D.missionOfGrammar[g.id], qa = HSK.grammarQA[g.id], ex = g.examples[0];
+          const apps = H.applications(g.id), appsDone = apps.filter((x) => doneSet.has(x.m.id));
+          return `<div class="tr-row g">
+            <div class="tr-main"><b>${u.esc(g.title)}</b>
+              <div class="formula sm" style="margin:6px 0">${F(g.formula)}</div>
+              <div class="small muted">${u.esc(g.explain)}</div>
+              ${qa ? `<div class="qa-mini"><span class="qa-tag q">Tanya</span> <span class="formula sm" style="display:inline-flex;margin:0">${F(qa.ask)}</span>
+                <span class="qa-tag a">Jawab</span> <span class="small">${u.esc(qa.answer)}</span></div>
+                ${H.structure(qa.pairs[0][0], { py: qa.pairs[0][1], id: qa.pairs[0][2] })}${H.structure(qa.pairs[0][3], { py: qa.pairs[0][4], id: qa.pairs[0][5] })}`
+              : H.structure(ex[0], { py: ex[1], id: ex[2] })}
+              ${apps.length ? `<details class="tr-apps"><summary>🏁 Diterapkan di ${appsDone.length} / ${apps.length} kalimat misi</summary>
+                ${apps.slice(0, 12).map((x) => `<div class="small muted" style="margin-top:6px">${x.m.icon} Misi ${x.m.no}${doneSet.has(x.m.id) ? " ✓" : ""} · ${u.esc(x.id)}</div>${H.structure(x.zh, { py: x.py })}`).join("")}
+                ${apps.length > 12 ? `<div class="small faint">… dan ${apps.length - 12} kalimat lagi</div>` : ""}</details>` : ""}
+            </div>
+            <div class="tr-side">${pill(S.grammarStatus(g.id))}${m ? `<a class="small" href="#/misi/${m.id}/pola">${m.icon} Misi ${m.no}</a>` : ""}
+              ${apps.length ? `<div class="app-meter" title="Kalimat yang memakai pola ini"><i style="width:${(appsDone.length / apps.length) * 100}%"></i></div><div class="small faint">${appsDone.length}/${apps.length} kalimat</div>` : ""}</div></div>`;
+        }).join("");
+      }).join("") || `<p class="muted">Tidak ada pola yang cocok.</p>`;
+    };
+    u.$$("[data-g]", body).forEach((b) => b.onclick = () => { gfilt = b.dataset.g; u.$$("[data-g]", body).forEach((x) => x.classList.toggle("active", x === b)); draw(); });
+    draw();
   }
 
   /* ---------- Misi ---------- */

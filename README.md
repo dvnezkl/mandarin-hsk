@@ -39,12 +39,15 @@ flowchart LR
     CUR[curriculum.js<br/>jenjang · acuan pinyin · radikal]
     H1[hsk1-a.js + hsk1-b.js<br/>15 unit · 300 kata · 55 grammar · dialog]
     MI[missions.js<br/>41 misi harian berbasis masalah]
+    HZ[hanzi.js<br/>248 karakter: komponen · jenis · cerita · logika kata]
+    QA[grammar-qa.js<br/>39 pola tanya → jawab]
   end
   subgraph CORE["⚙️ Inti (js/core)"]
     ST[store.js<br/>state · SRS SM-2 · pelacak waktu · metrik]
     AU[audio.js<br/>TTS · speech recognition · pitch]
     QZ[quiz.js<br/>mesin kuis]
     CH[charts.js<br/>radar · heatmap · bar · garis]
+    BH[hanzi.js<br/>bedah hanzi · struktur kalimat · deteksi pola]
   end
   subgraph VIEWS["🖥️ Halaman (js/views)"]
     D[Hari Ini] --- M[Misi] --- T[Tracker] --- U[Unit: 6 skill]
@@ -90,12 +93,19 @@ Ceritanya: kamu Andi (安迪), insinyur Indonesia yang mulai bekerja dengan tim 
 |---|---|
 | 🎯 Masalah | Situasi + target hari itu + daftar “misi selesai bila kamu bisa…” |
 | 🧰 Kosakata | Kata HSK yang dibutuhkan, dengan arti Indonesia, urutan goresan, dan kalimat contoh pemakaiannya |
-| 🧩 Pola | Pola grammar dalam bentuk rumus + contoh + kesalahan umum |
+| 🧩 Pola | Rumus pola, **❓ cara bertanya → ✅ cara menjawab**, struktur kalimat berwarna per jenis kata, kata yang dipakai, kalimat tantangan yang menerapkan pola itu, dan kesalahan umum |
 | 🏁 Tantangan | Susun kalimat (kepingan kata ada bantuan pinyin & arti) dan tanggapi lawan bicara. Lulus ≥ 80% = misi selesai |
 | 🗣️ Ucapkan | Shadowing kalimat-kalimat yang baru disusun |
 
 Validasi data: setiap kata HSK 1 muncul tepat di satu misi, semua 55 grammar terpakai, dan setiap kalimat tantangan hanya memakai kata yang sudah dipelajari sampai misi itu.
-Halaman **📈 Tracker** menampilkan status setiap kata (belum / dipelajari / dikuasai, jadwal review), contoh pemakaiannya, dan status setiap poin grammar.
+Halaman **📈 Tracker** menampilkan status setiap kata (belum / dipelajari / dikuasai, jadwal review), rumus katanya, contoh pemakaiannya, dan status setiap poin grammar,
+termasuk pola tanya–jawab dan berapa kalimat misi yang sudah menerapkan pola itu.
+
+### 🧬 Bedah hanzi: pahami, jangan hafal mentah
+
+Setiap karakter HSK 1 (248) punya komponen, jenis pembentukan (gambar, simbol, gabungan makna, makna + bunyi, pinjaman bunyi),
+cerita singkat, dan keluarga kata. Contoh kata: `学 belajar + 生 orang → 学生 pelajar`.
+Muncul di modal ✍️ (urutan goresan), kartu kosakata misi, Mode Belajar, Review, dan Tracker.
 
 ### HSK 1: 15 unit tematik
 

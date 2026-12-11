@@ -103,7 +103,7 @@ App.strokes = (function () {
     m.id = "strokeModal"; m.className = "modal-back";
     m.innerHTML = `<div class="modal" role="dialog" aria-label="Animasi guratan ${u.esc(hz)}">
         <button class="modal-x" aria-label="Tutup">✕</button>
-        <div class="small faint">✍️ URUTAN GORESAN${w.unit ? ` · Unit ${App.data.unitById[w.unit]?.no ?? ""}` : ""}</div>
+        <div class="small faint">✍️ URUTAN GORESAN · 🧬 BEDAH HANZI${w.unit ? ` · Unit ${App.data.unitById[w.unit]?.no ?? ""}` : ""}</div>
         <div id="smRow"></div>
         <div style="text-align:center">${w.py ? u.pyHTML(w.py) : ""} ${w.mean ? `<span class="muted">— ${u.esc(w.mean)}</span>` : ""}</div>
         <div class="row" style="justify-content:center">
@@ -112,6 +112,7 @@ App.strokes = (function () {
           <button class="btn sm" data-say="${u.esc(hz)}">🔊 Dengar</button>
         </div>
         <p class="small faint" style="text-align:center;margin:0">Warna = nada · klik kotak untuk mengulang · ikuti dengan jari di udara atau tulis di kertas</p>
+        ${App.hanzi ? `<div class="modal-sec"><h3 style="margin:0 0 8px">🧬 Bedah hanzi — kenapa ditulis begini?</h3>${App.hanzi.breakdown(hz)}</div>` : ""}
       </div>`;
     document.body.appendChild(m);
     const ctl = mount(m.querySelector("#smRow"), hz, w.py, { size, showCount: true });

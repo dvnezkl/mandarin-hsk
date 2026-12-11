@@ -100,6 +100,7 @@ App.views.unit = (function () {
           <div class="hz">${u.hzHTML(hz, py)}</div><div class="py">${u.pyHTML(py)}</div>
           <div class="mean">${u.esc(mean)} <span class="tag-pos">${pos}</span></div>
           <div id="lmStrokes" class="flash-strokes"></div>
+          <div class="flash-bedah">${App.hanzi.breakdown(hz, { compact: true })}</div>
           ${ex ? `<div class="ex"><span class="zh">${u.esc(ex[0])}</span><br><span class="small">${u.esc(ex[1])}</span><br><span class="small faint">${u.esc(ex[2])}</span></div>` : ""}
           <div class="small faint" style="margin-top:6px">klik kartu untuk mendengar lagi · klik kotak goresan untuk mengulang animasi</div>
         </div>
