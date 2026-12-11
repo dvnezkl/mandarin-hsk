@@ -7,6 +7,8 @@ Aplikasi ini dibuat untuk pelajar visual dan berlatar engineering: grammar ditul
 > Tidak perlu instalasi, build, atau akun. Semua progres tersimpan di browser kamu.
 >
 > 🌐 **Versi online:** https://mandarin-hsk-umber.vercel.app (hosting Vercel; deploy ulang dengan `vercel deploy --prod`).
+>
+> 🔊 Bila browser tidak punya suara Mandarin (mis. BrowserOS, Firefox, Windows tanpa paket suara), aplikasi otomatis memutar **audio online** lewat fungsi Vercel `api/tts.js`. Fitur ini butuh internet dan tidak jalan saat aplikasi dibuka dengan `start.bat` (server lokal), kecuali Google TTS bisa diakses langsung.
 
 ---
 

@@ -2,6 +2,8 @@
    Audio: Text-to-Speech (Mandarin), pengenalan suara, deteksi nada
    - TTS memakai suara zh-CN bawaan browser/OS (terbaik: Microsoft Edge
      "Xiaoxiao Online (Natural)" atau Chrome "Google 普通话").
+   - Cadangan: bila tidak ada suara zh (mis. BrowserOS, Firefox, Windows tanpa
+     paket suara) atau suara lokal gagal, audio online diputar dari /api/tts.
    - Pengenalan suara: Chrome / Edge (webkitSpeechRecognition).
    ========================================================= */
 App.audio = (function () {
@@ -17,26 +19,89 @@ App.audio = (function () {
   }
   if (synth) { loadVoices(); synth.onvoiceschanged = loadVoices; }
 
+  const ONLINE = "online"; // nilai khusus settings.voiceURI = paksa audio online
   function pickVoice() {
     const uri = App.store.state.settings.voiceURI;
     return voices.find((v) => v.voiceURI === uri) || voices[0] || null;
   }
+  /* audio online dipakai bila dipilih manual, atau browser tidak punya suara zh */
+  const useOnline = () => App.store.state.settings.voiceURI === ONLINE || !synth || !voices.length;
 
-  /* bicara; kembalikan Promise saat selesai */
-  function speak(text, opts = {}) {
+  /* ---------- audio online (cadangan): /api/tts di Vercel, lalu langsung ke Google ---------- */
+  let player = null, playToken = 0, speakId = 0;
+  const onlineSrcs = (q) => [
+    "/api/tts?q=" + encodeURIComponent(q),
+    "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=" + encodeURIComponent(q),
+  ];
+  function chunks(text) {
+    // potong per tanda baca agar tiap potongan ≤ 180 karakter
+    const parts = text.match(/[^。！？!?；;，,]+[。！？!?；;，,]?/g) || [text];
+    const out = []; let cur = "";
+    for (const p of parts) { if ((cur + p).length > 180 && cur) { out.push(cur); cur = ""; } cur += p; }
+    if (cur) out.push(cur);
+    return out;
+  }
+  function playOne(q, rate, token) {
     return new Promise((resolve) => {
-      if (!synth) { App.u.toast("Browser ini tidak mendukung suara (TTS)."); return resolve(); }
+      const srcs = onlineSrcs(q); let i = 0;
+      const next = () => {
+        if (token !== playToken) return resolve(false);
+        if (i >= srcs.length) return resolve(null); // semua sumber gagal
+        const a = new Audio(); player = a;
+        a.preservesPitch = true;
+        a.onended = () => resolve(true);
+        a.onpause = () => { if (token !== playToken) resolve(false); }; // dihentikan oleh stop()
+        a.onerror = () => { i++; next(); };
+        a.src = srcs[i];
+        a.playbackRate = Math.max(0.5, Math.min(1.5, rate / 0.9)); // 0.8 di pengaturan ≈ sedikit pelan
+        a.play().catch(() => { i++; next(); });
+      };
+      next();
+    });
+  }
+  async function speakOnline(text, rate) {
+    const token = ++playToken;
+    for (const q of chunks(text)) {
+      const ok = await playOne(q, rate, token);
+      if (ok === null) { App.u.toast("Audio online gagal dimuat. Cek koneksi internet."); break; }
+      if (!ok) break; // dihentikan
+    }
+  }
+
+  function speakLocal(text, rate) {
+    return new Promise((resolve) => {
       synth.cancel();
-      const ut = new SpeechSynthesisUtterance(App.u.cleanZh(text));
+      const ut = new SpeechSynthesisUtterance(text);
       ut.lang = "zh-CN";
       const v = pickVoice(); if (v) ut.voice = v;
-      ut.rate = opts.rate || App.store.state.settings.ttsRate || 0.8;
-      ut.onend = ut.onerror = () => { speaking = false; resolve(); };
-      speaking = true;
+      ut.rate = rate;
+      let started = false;
+      ut.onstart = () => { started = true; };
+      ut.onend = () => resolve(true);
+      // suara gagal (mis. suara Google offline) -> pakai audio online
+      ut.onerror = (e) => resolve(started || e.error === "interrupted" || e.error === "canceled");
       synth.speak(ut);
     });
   }
-  function stop() { synth && synth.cancel(); speaking = false; }
+
+  /* bicara; kembalikan Promise saat selesai */
+  async function speak(text, opts = {}) {
+    text = App.u.cleanZh(text);
+    const rate = opts.rate || App.store.state.settings.ttsRate || 0.8;
+    stop();
+    const id = ++speakId;
+    speaking = true;
+    try {
+      const ok = useOnline() ? false : await speakLocal(text, rate);
+      if (!ok && id === speakId) await speakOnline(text, rate);
+    } finally { if (id === speakId) speaking = false; }
+  }
+  function stop() {
+    synth && synth.cancel();
+    playToken++;
+    if (player) { player.pause(); player = null; }
+    speaking = false;
+  }
 
   /* ---------- pengenalan suara ---------- */
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -103,7 +168,7 @@ App.audio = (function () {
     return sr / T0;
   }
 
-  return { speak, stop, recognize, canRecognize, recordPitch, get voices() { return voices; }, busy: () => speaking || listening, reloadVoices: loadVoices };
+  return { speak, stop, recognize, canRecognize, recordPitch, ONLINE, usingOnline: useOnline, get voices() { return voices; }, busy: () => speaking || listening, reloadVoices: loadVoices };
 })();
 
 /* Delegasi global: elemen dengan data-say="…" akan dibacakan saat diklik */

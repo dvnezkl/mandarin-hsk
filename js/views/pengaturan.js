@@ -21,14 +21,14 @@ App.views.pengaturan = {
         </div>
         <div class="card stack">
           <h2>🔊 Suara & tampilan</h2>
-          <label class="field">Suara Mandarin (${voices.length} ditemukan)
-            <select id="voice">${voices.length ? voices.map((v) => `<option value="${u.esc(v.voiceURI)}" ${v.voiceURI === set.voiceURI ? "selected" : ""}>${u.esc(v.name)} (${v.lang})</option>`).join("") : `<option value="">— tidak ada suara zh-CN —</option>`}</select></label>
+          <label class="field">Suara Mandarin (${voices.length} suara browser + audio online)
+            <select id="voice">${voices.map((v) => `<option value="${u.esc(v.voiceURI)}" ${v.voiceURI === set.voiceURI ? "selected" : ""}>${u.esc(v.name)} (${v.lang})</option>`).join("")}<option value="${App.audio.ONLINE}" ${App.audio.usingOnline() ? "selected" : ""}>🌐 Audio online (cadangan, butuh internet)</option></select></label>
           <label class="field">Kecepatan suara: <b id="rateV">${set.ttsRate}</b>
             <input type="range" id="rate" min="0.4" max="1.2" step="0.05" value="${set.ttsRate}"></label>
           <div><button class="btn" data-say="你好！我叫安迪，我是印尼人。很高兴认识你。">🔊 Tes suara</button></div>
           <label class="field">Tema
             <select id="theme"><option value="auto">Otomatis (ikut sistem)</option><option value="light">Terang</option><option value="dark">Gelap</option></select></label>
-          ${!voices.length ? `<div class="callout small">⚠️ Tidak ada suara Mandarin. Di Windows: <b>Settings → Time & language → Speech → Add voices → Chinese (Simplified, China)</b>. Atau gunakan <b>Microsoft Edge</b> yang menyediakan suara online natural (Xiaoxiao).</div>` : ""}
+          ${!voices.length ? `<div class="callout small">ℹ️ Browser ini tidak punya suara Mandarin, jadi aplikasi memakai <b>audio online</b> (butuh internet). Suara offline bisa ditambah lewat Windows: <b>Settings → Time & language → Speech → Add voices → Chinese (Simplified, China)</b>.</div>` : ""}
         </div>
       </div>
 
@@ -44,7 +44,7 @@ App.views.pengaturan = {
         <div class="card">
           <h2>🧪 Cek kompatibilitas</h2>
           <table class="tbl">
-            <tr><td>Suara Mandarin (TTS)</td><td>${voices.length ? `✅ ${u.esc(voices[0].name)}` : "❌ tidak ada"}</td></tr>
+            <tr><td>Suara Mandarin (TTS)</td><td>${App.audio.usingOnline() ? "✅ audio online (cadangan)" : `✅ ${u.esc((voices.find((v) => v.voiceURI === set.voiceURI) || voices[0]).name)}`}</td></tr>
             <tr><td>Pengenalan suara (Berbicara)</td><td>${App.audio.canRecognize ? "✅ didukung" : "❌ gunakan Chrome / Edge"}</td></tr>
             <tr><td>Mikrofon (Tone Scope)</td><td>${navigator.mediaDevices?.getUserMedia ? "✅ didukung" : "❌"}</td></tr>
             <tr><td>Menulis hanzi (Hanzi Writer)</td><td>butuh internet (CDN)</td></tr>
