@@ -5,6 +5,8 @@ Kurikulumnya mengikuti **silabus HSK 3.0** (dirilis November 2025; ujian reguler
 Aplikasi ini dibuat untuk pelajar visual dan berlatar engineering: grammar ditulis sebagai rumus, progres diukur dengan grafik, dan latihannya interaktif.
 
 > Tidak perlu instalasi, build, atau akun. Semua progres tersimpan di browser kamu.
+>
+> 🌐 **Versi online:** https://mandarin-hsk-umber.vercel.app (hosting Vercel; deploy ulang dengan `vercel deploy --prod`).
 
 ---
 
