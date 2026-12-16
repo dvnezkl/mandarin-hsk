@@ -101,6 +101,13 @@ Validasi data: setiap kata HSK 1 muncul tepat di satu misi, semua 62 grammar ter
 Halaman **📈 Tracker** menampilkan status setiap kata (belum / dipelajari / dikuasai, jadwal review), rumus katanya, contoh pemakaiannya, dan status setiap poin grammar,
 termasuk pola tanya–jawab dan berapa kalimat misi yang sudah menerapkan pola itu.
 
+### 🈶 Karakter: ala HanziCraft (baca & tulis)
+
+Halaman `#/karakter` menampilkan 248 karakter HSK 1 dari empat sisi, terinspirasi [HanziCraft](https://hanzicraft.com):
+frekuensi (peringkat Jun Da), komponen yang paling sering berulang, seri bunyi (karakter dengan komponen bunyi yang sama,
+misalnya 马 → 吗 妈, 令 → 冷 零), dan karakter yang mirip bentuk. Panel bedah hanzi juga menampilkan radikal, frekuensi,
+seri bunyi, dan karakter mirip.
+
 ### 🧬 Bedah hanzi: dari sumber data
 
 Setiap karakter HSK 1 (248) menampilkan definisi Unihan, struktur, jenis, komponen makna/bunyi, dan petunjuk asal-usul dari Make Me a Hanzi
@@ -188,6 +195,9 @@ Tidak ada buku cetak yang dipakai. Pemeriksaan terakhir: 16 Des 2026.
 | Poin aplikasi di luar daftar HSK 1 | Silabus yang sama | ⚠️ 3 ditandai: 好 + V (kosakata), 看见/听见 (pola hasil baru di HSK 2, hlm. 312), 给 sebagai kata depan (HSK 2, hlm. 311) |
 | Penjelasan, rumus, contoh, kesalahan umum tiap pola | Ditulis AI | Silabus hanya berisi daftar, tanpa penjelasan. Setiap pola menampilkan nomor poin resmi yang dirujuk |
 | Misi, cerita, kalimat tantangan | Ditulis AI, divalidasi otomatis (kata yang dipakai) | Bukan materi resmi |
+| Frekuensi karakter (halaman 🈶 Karakter) | Daftar *Modern Chinese* [Jun Da (笪骏)](https://lingua.mtsu.edu/chinese-computing/statistics/char/list.php?Which=MO), data 2004 | ✅ 248/248 karakter ditemukan, peringkat disimpan di `js/data/hzextra.js` |
+| Radikal, komponen bunyi | Make Me a Hanzi | ✅ Dikutip dari dataset |
+| Komponen produktif, seri bunyi, mirip bentuk | Dihitung dari dekomposisi Make Me a Hanzi | Hasil hitungan (aturan tertulis di kepala `hzextra.js`); dekomposisi bertanda “？” dilewati |
 | Urutan goresan | [Hanzi Writer](https://hanziwriter.org) (MIT), data Make Me a Hanzi | Dataset terbuka |
 | Suara | TTS browser / Google Translate TTS | Suara mesin |
 

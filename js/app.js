@@ -15,6 +15,7 @@
     unit: ["kurikulum", App.views.unit],
     review: ["review", App.views.review],
     lab: ["lab", App.views.lab],
+    karakter: ["karakter", App.views.karakter],
     jurnal: ["jurnal", App.views.jurnal],
     pengaturan: ["pengaturan", App.views.pengaturan]
   };

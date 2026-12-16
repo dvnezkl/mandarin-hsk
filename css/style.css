@@ -553,3 +553,17 @@ a.card.stat:hover { border-color: var(--accent); }
 .syl-ln{font-size:.8rem;padding:2px 8px;border-radius:10px;background:rgba(127,127,127,.12);text-decoration:none}
 .syl-st{white-space:nowrap}
 @media (max-width:600px){.syl-row{grid-template-columns:48px 1fr}.syl-st{grid-column:2}}
+
+/* ---------- karakter ala HanziCraft ---------- */
+.hz-mini{display:inline-flex;flex-direction:column;align-items:center;margin:3px 4px 0 0;padding:3px 7px;border-radius:8px;border:1px solid rgba(127,127,127,.25);background:transparent;color:inherit;cursor:pointer;line-height:1.15}
+.hz-mini .zh{font-size:1.1rem}.hz-mini small{font-size:.68rem;opacity:.7}
+.kgrid{display:flex;flex-wrap:wrap;gap:6px}
+.kc{position:relative;display:inline-flex;flex-direction:column;align-items:center;min-width:52px;padding:6px 6px 4px;border-radius:10px;border:1px solid rgba(127,127,127,.25);background:rgba(127,127,127,.06);color:inherit;cursor:pointer;line-height:1.1}
+.kc .zh{font-size:1.45rem}.kc small{font-size:.7rem;opacity:.75}
+.kc .kr{font-style:normal;font-size:.62rem;opacity:.6;margin-top:2px}
+.kc.known{border-color:#3fb950;background:rgba(63,185,80,.12)}
+.krow{display:grid;grid-template-columns:78px 1fr;gap:10px;align-items:start;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.15)}
+.kcomp{display:flex;flex-direction:column;align-items:center;line-height:1.1}
+.kcomp .zh{font-size:1.7rem}.kcomp small{font-size:.72rem;opacity:.7}.kcomp b{font-size:.75rem;opacity:.8;margin-top:2px}
+.kcomp.main{cursor:pointer}
+a.tab{text-decoration:none}
