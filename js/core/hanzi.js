@@ -58,6 +58,18 @@ App.hanzi = (function () {
   }
 
   /* ---------- kartu bedah per karakter (semua bagian bersumber) ---------- */
+  /* baris ala HanziCraft: radikal, frekuensi, seri bunyi, mirip bentuk (HSK.hzx) */
+  function extraRows(c, compact) {
+    const X = HSK.hzx; if (!X || !X.freq[c]) return "";
+    const f = X.freq[c], r = X.rad[c], st = SRC(c), pho = st && st[1] === "b" && st[5], ph = pho && X.phon[pho], sim = X.sim[c] || [];
+    const band = f <= 100 ? "100" : f <= 500 ? "500" : f <= 1000 ? "1.000" : f <= 2000 ? "2.000" : "";
+    const mini = (o, sub) => `<button class="hz-mini" data-stroke="${o}" title="${u.esc((HSK.hanzi[o] || [])[1] || "")}"><span class="zh">${o}</span><small>${u.esc((HSK.hanzi[o] || [])[0] || "")}${sub ? ` · ${u.esc(sub)}` : ""}</small></button>`;
+    return `<div class="hz-row"><span class="hz-k">Radikal</span> <span class="zh">${u.esc(r)}</span>${r === c ? ` <span class="small muted">(karakter ini sendiri radikal)</span>` : ""}</div>
+      <div class="hz-row"><span class="hz-k">Frekuensi</span> <span><b>#${f}</b> <span class="small muted">dari 9.933 karakter${band ? ` · termasuk ${band} karakter paling sering` : ""}</span></span></div>
+      ${!compact && ph ? `<div class="hz-row"><span class="hz-k">Seri bunyi</span> <span>komponen bunyi <span class="zh">${u.esc(pho)}</span> <small>${u.esc(ph[0])}</small> · dipakai ${ph[2]} karakter di dataset${ph[1].length > 1 ? `<br>${ph[1].filter((o) => o !== c).map((o) => mini(o)).join("")}` : ""}</span></div>` : ""}
+      ${!compact && sim.length ? `<div class="hz-row"><span class="hz-k">Mirip</span> <span>${sim.map(([o, w]) => mini(o, "sama: " + w)).join("")}</span></div>` : ""}`;
+  }
+
   function breakdown(hz, { compact = false, family = true } = {}) {
     const cs = [...hz].filter(isHan);
     const seen = new Set();
@@ -76,7 +88,8 @@ App.hanzi = (function () {
           <div class="hz-row"><span class="hz-k">Jenis</span> ${st[1] ? typeBadge(st[1]) : `<span class="muted">tidak ada data di sumber</span>`}
             ${sem || pho ? ` <span class="small">${sem ? `makna dari <span class="zh">${u.esc(sem)}</span>` : ""}${sem && pho ? " · " : ""}${pho ? `bunyi dari <span class="zh">${u.esc(pho)}</span>` : ""}</span>` : ""}</div>
           ${st[2] ? `<div class="hz-row"><span class="hz-k">Petunjuk</span> <span>“${u.esc(st[2])}”${st[3] && st[3] !== st[2] ? `<br><span class="muted">→ ${u.esc(st[3])}</span>` : ""}</span></div>` : ""}` : ""}
-        ${!compact ? `<div class="hz-src">Sumber: Make Me a Hanzi (dari Unihan & CJKlib) · cek juga: <a href="https://hanzicraft.com/character/${encodeURIComponent(c)}" target="_blank" rel="noopener">HanziCraft</a> · <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(c)}#Chinese" target="_blank" rel="noopener">Wiktionary</a> · <a href="https://www.zdic.net/hans/${encodeURIComponent(c)}" target="_blank" rel="noopener">汉典 zdic</a> · <a href="https://ctext.org/dictionary.pl?if=en&char=${encodeURIComponent(c)}" target="_blank" rel="noopener">說文解字 (ctext)</a></div>` : ""}
+        ${extraRows(c, compact)}
+        ${!compact ? `<div class="hz-src">Sumber: Make Me a Hanzi (dari Unihan & CJKlib) · cek juga: <a href="https://hanzicraft.com/character/${encodeURIComponent(c)}" target="_blank" rel="noopener">HanziCraft</a> · <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(c)}#Chinese" target="_blank" rel="noopener">Wiktionary</a> · <a href="https://www.zdic.net/hans/${encodeURIComponent(c)}" target="_blank" rel="noopener">汉典 zdic</a> · <a href="https://ctext.org/dictionary.pl?if=en&char=${encodeURIComponent(c)}" target="_blank" rel="noopener">說文解字 (ctext)</a><br>Frekuensi: daftar <i>Modern Chinese</i> Jun Da (笪骏) · seri bunyi & kemiripan dihitung dari Make Me a Hanzi · <a href="#/karakter">semua karakter</a></div>` : ""}
         ${fam.length ? `<div class="hz-fam"><span class="small faint">Kata HSK 1 lain dengan ${c} (${fam.length}):</span> ${fam.slice(0, compact ? 5 : 12).map((w) => {
           const s2 = App.store.wordStatus(w.hz);
           return `<button class="fam-w ${s2}" data-say="${w.hz}" title="${u.esc(w.py)} · ${u.esc(w.mean)}"><span class="zh">${w.hz}</span><small>${u.esc(short(w.mean))}</small></button>`;

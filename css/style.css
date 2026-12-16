@@ -334,7 +334,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .tbl-wrap { overflow-x: auto; }
 
 /* ---------- unit ---------- */
-.tabs { display: flex; gap: var(--sp-1); overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: var(--sp-5); }
+.tabs { display: flex; gap: var(--sp-1); overflow: auto hidden; border-bottom: 1px solid var(--line); margin-bottom: var(--sp-5); }
 .tab {
   display: flex; align-items: center; gap: var(--sp-2); white-space: nowrap;
   min-height: var(--tap); padding: var(--sp-2) var(--sp-4); margin-bottom: -1px;
@@ -820,3 +820,21 @@ a.card.stat:hover { border-color: var(--line-strong); }
 /* panel di dalam kartu: latar lembut, tanpa tepi (bukan kartu di dalam kartu) */
 .panel { padding: var(--sp-4); border-radius: var(--r-md); background: var(--surface-2); }
 .panel h3 { margin-bottom: var(--sp-1); }
+
+/* ---------- karakter ala HanziCraft ---------- */
+.hz-mini { display: inline-flex; flex-direction: column; align-items: center; margin: var(--sp-1) var(--sp-1) 0 0; padding: 3px var(--sp-2); border: 1px solid var(--line); border-radius: var(--r-sm); background: transparent; color: inherit; line-height: var(--lh-tight); cursor: pointer; }
+.hz-mini .zh { font-size: var(--fs-md); }
+.hz-mini small { color: var(--text-2); font-size: var(--fs-2xs); }
+.kgrid { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.kc { display: inline-flex; flex-direction: column; align-items: center; min-width: var(--tap); padding: var(--sp-2) var(--sp-2) var(--sp-1); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); color: inherit; line-height: var(--lh-tight); cursor: pointer; }
+.kc .zh { font-family: var(--font-zh); font-size: var(--fs-hz-sm); }
+.kc small { color: var(--text-2); font-size: var(--fs-xs); }
+.kc .kr { margin-top: 2px; color: var(--text-3); font-size: var(--fs-2xs); font-style: normal; }
+.kc.known { border-color: var(--good); background: var(--good-soft); }
+.krow { display: grid; grid-template-columns: 78px 1fr; gap: var(--sp-3); align-items: start; padding: var(--sp-2) 0; border-bottom: 1px solid var(--line); }
+.kcomp { display: flex; flex-direction: column; align-items: center; line-height: var(--lh-tight); }
+.kcomp .zh { font-family: var(--font-zh); font-size: var(--fs-hz-md); }
+.kcomp small { color: var(--text-2); font-size: var(--fs-xs); }
+.kcomp b { margin-top: 2px; color: var(--text-2); font-size: var(--fs-xs); }
+.kcomp.main { cursor: pointer; }
+a.tab { text-decoration: none; }
