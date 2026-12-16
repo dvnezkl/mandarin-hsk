@@ -1,0 +1,14 @@
+# Hanya situs statis + api/ yang perlu di-deploy
+node_modules
+tests
+tools
+docs
+test-results
+playwright-report
+.lighthouseci
+.github
+*.config.mjs
+eslint.config.mjs
+.stylelintrc.json
+.lighthouserc.json
+start.bat

@@ -1,0 +1,29 @@
+{
+  "name": "mandarin-hsk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplikasi belajar Mandarin HSK 3.0 (statis, vanilla JS).",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "serve": "node tools/serve.mjs",
+    "lint": "npm run lint:js && npm run lint:css",
+    "lint:js": "eslint .",
+    "lint:css": "stylelint \"css/**/*.css\"",
+    "validate": "node tools/validate/vmis.js . && node tools/validate/vhz.js .",
+    "test:e2e": "playwright test",
+    "build:version": "node tools/stamp-version.mjs",
+    "ci": "npm run lint && npm run validate && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "stylelint": "^18.2.0",
+    "stylelint-config-standard": "^41.1.0"
+  }
+}
