@@ -29,28 +29,50 @@
   function render() {
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
     const [navKey, v] = routes[parts[0] || ""] || routes[""];
+    // Setiap halaman mendapat AbortSignal sendiri (App.viewSignal). Listener global yang
+    // didaftarkan dengan { signal: App.viewSignal } dilepas otomatis saat pindah halaman.
+    if (viewCtl) viewCtl.abort();
+    viewCtl = new AbortController();
+    App.viewSignal = viewCtl.signal;
     S.track(null);                 // halaman baru mengatur skill-nya sendiri
     App.audio.stop();
-    u.$$(".nav-item").forEach((a) => a.classList.toggle("active", a.dataset.route === navKey));
+    App.strokes.close();           // pop-up tidak ikut terbawa ke halaman lain
+    u.$$(".nav-item").forEach((a) => {
+      const on = a.dataset.route === navKey;
+      a.classList.toggle("active", on);
+      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
     view.innerHTML = "";
     try { v.render(view, parts.slice(1)); }
-    catch (e) { console.error(e); view.innerHTML = `<div class="card"><h2>Terjadi kesalahan</h2><pre class="small">${u.esc(e.stack || e)}</pre></div>`; }
+    catch (e) {
+      console.error(e);
+      view.innerHTML = `<div class="card"><h1>Halaman ini gagal dimuat</h1>
+        <p>Progresmu aman. Coba muat ulang, atau kembali ke <a href="#/">Hari Ini</a>.</p>
+        <details class="small"><summary>Detail teknis</summary><pre>${u.esc(e.stack || e)}</pre></details></div>`;
+    }
     window.scrollTo(0, 0);
+    if (!firstRender) view.focus({ preventScroll: true });   // pembaca layar mulai dari isi halaman baru
+    firstRender = false;
     refreshChrome();
   }
+  let viewCtl = null, firstRender = true;
 
   function refreshChrome() {
     const due = S.dueCards().length, b = u.$("#dueBadge");
     b.hidden = !due; b.textContent = due > 99 ? "99+" : due;
     const sec = S.daySeconds(u.dayKey()), goal = S.state.settings.dailyGoal;
-    u.$("#navTimer").innerHTML = `⏱️ Hari ini <b>${Math.floor(sec / 60)}</b>/${goal} mnt<br>🔥 Streak <b>${S.streak()}</b> hari`;
+    u.$("#navTimer").innerHTML = `<span>Hari ini <b>${Math.floor(sec / 60)}</b>/${goal} mnt</span><span>Beruntun <b>${S.streak()}</b> hari</span>`;
   }
   App.refreshChrome = refreshChrome;
   let tickN = 0;
   App.onTick = () => { if (++tickN % 5 === 0) refreshChrome(); App.onViewTick && App.onViewTick(); };
   App.go = (hash) => { if (location.hash === hash) render(); else location.hash = hash; };
 
+  // Progres diubah di tab lain: tampilkan ulang dengan data terbaru.
+  App.onExternalChange = () => { applyTheme(); render(); u.toast("Progres diperbarui dari tab lain."); };
+
   applyTheme();
   window.addEventListener("hashchange", render);
   render();
+  if (S.loadProblem) u.toast(S.loadProblem, 8000);
 })();

@@ -75,6 +75,9 @@ App.u = (function () {
   }
 
   /* ---------- UI ---------- */
+  /* Ikon SVG dari sprite <symbol id="i-…"> di index.html. Dekoratif: teks di sebelahnya
+     (atau aria-label pada tombolnya) yang memberi nama. */
+  const ic = (name) => `<svg class="ic" aria-hidden="true" focusable="false"><use href="#i-${name}"/></svg>`;
   let toastT;
   function toast(msg, ms = 2200) {
     const t = $("#toast"); t.textContent = msg; t.classList.add("show");
@@ -88,7 +91,7 @@ App.u = (function () {
   }
 
   return { $, $$, esc, shuffle, sample, clamp, dayKey, parseDay, addDays, diffDays, fmtDay, fmtMin, HARI, BULAN,
-    toneOf, stripTone, sylls, pyHTML, hzHTML, joinPy, cleanZh, onlyHan, similarity, toast, h, download };
+    toneOf, stripTone, sylls, pyHTML, hzHTML, joinPy, cleanZh, onlyHan, similarity, ic, toast, h, download };
 })();
 
 /* ---------- indeks data turunan ---------- */

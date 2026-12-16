@@ -18,54 +18,54 @@ App.views.jurnal = {
     const totalSec = Object.values(totals).reduce((a, b) => a + b, 0);
 
     const presets = [
-      ["🎬", "Nonton drama/kartun Mandarin", "listening", 20], ["🎵", "Dengar lagu/podcast Mandarin", "listening", 10],
-      ["💬", "Ngobrol dengan tutor/teman", "speaking", 30], ["📚", "Buku teks / graded reader", "reading", 20],
-      ["✍️", "Latihan menulis di kertas", "writing", 15], ["📱", "Aplikasi kosakata lain", "vocab", 10]
+      ["", "Nonton drama/kartun Mandarin", "listening", 20], ["", "Dengar lagu/podcast Mandarin", "listening", 10],
+      ["", "Ngobrol dengan tutor/teman", "speaking", 30], ["", "Buku teks / graded reader", "reading", 20],
+      ["", "Latihan menulis di kertas", "writing", 15], ["", "Aplikasi kosakata lain", "vocab", 10]
     ];
 
     el.innerHTML = `
-      <div class="page-head"><div><h1>📊 Jurnal & Statistik</h1><p>Yang diukur, akan membaik. Waktu di aplikasi tercatat otomatis — catat juga belajar di luar aplikasi.</p></div>
+      <div class="page-head"><div><h1>Jurnal & Statistik</h1><p>Yang diukur, akan membaik. Waktu di aplikasi tercatat otomatis — catat juga belajar di luar aplikasi.</p></div>
         <div class="row">${[7, 30, 90].map((p) => `<a class="btn sm ${p === period ? "primary" : ""}" href="#/jurnal/${p}">${p} hari</a>`).join("")}</div></div>
 
       <div class="grid g4">
-        <div class="card stat"><div class="k">⏱️ Total ${period} hari</div><div class="v">${u.fmtMin(totalSec)}</div><div class="small muted">rata-rata ${Math.round(totalSec / 60 / period)} mnt/hari</div></div>
-        <div class="card stat"><div class="k">📅 Hari aktif</div><div class="v">${activeDays}<small> / ${period}</small></div><div class="progress"><i style="width:${(activeDays / period) * 100}%"></i></div></div>
-        <div class="card stat"><div class="k">🎯 Hari capai target</div><div class="v">${goalDays}<small> / ${period}</small></div><div class="progress good"><i style="width:${(goalDays / period) * 100}%"></i></div></div>
-        <div class="card stat"><div class="k">🔥 Streak sekarang · terbaik</div><div class="v">${S.streak()}<small> · ${S.longestStreak()} hari</small></div></div>
+        <div class="card stat"><div class="k">Total ${period} hari</div><div class="v">${u.fmtMin(totalSec)}</div><div class="small muted">rata-rata ${Math.round(totalSec / 60 / period)} mnt/hari</div></div>
+        <div class="card stat"><div class="k">Hari aktif</div><div class="v">${activeDays}<small> / ${period}</small></div><div class="progress"><i style="width:${(activeDays / period) * 100}%"></i></div></div>
+        <div class="card stat"><div class="k">Hari capai target</div><div class="v">${goalDays}<small> / ${period}</small></div><div class="progress good"><i style="width:${(goalDays / period) * 100}%"></i></div></div>
+        <div class="card stat"><div class="k">Streak sekarang · terbaik</div><div class="v">${S.streak()}<small> · ${S.longestStreak()} hari</small></div></div>
       </div>
 
       <div class="grid g2" style="margin-top:16px">
         <div class="card">
-          <h2>➕ Catat belajar di luar aplikasi</h2>
+          <h2>Catat belajar di luar aplikasi</h2>
           <div class="row" style="margin-bottom:10px">${presets.map((p, i) => `<button class="btn sm" data-pre="${i}" title="${p[1]} · ${p[3]} mnt">${p[0]} ${p[1].split(" ")[0]} ${p[3]}′</button>`).join("")}</div>
           <form id="logForm" class="grid g2" style="gap:10px">
             <label class="field">Tanggal<input type="date" name="date" value="${today}" max="${today}"></label>
-            <label class="field">Skill<select name="skill">${HSK.skills.map((s) => `<option value="${s.id}">${s.icon} ${s.name}</option>`).join("")}</select></label>
+            <label class="field">Skill<select name="skill">${HSK.skills.map((s) => `<option value="${s.id}">${s.name}</option>`).join("")}</select></label>
             <label class="field">Menit<input type="number" name="min" min="1" max="600" value="15" required></label>
             <label class="field">Catatan<input type="text" name="note" placeholder="mis. Nonton 'Peppa Pig' versi Mandarin"></label>
             <div><button class="btn primary" type="submit">Simpan catatan</button></div>
           </form>
         </div>
         <div class="card">
-          <h2>📝 Refleksi hari ini</h2>
+          <h2>Refleksi hari ini</h2>
           <p class="small muted">Tulis 1–3 kalimat: apa yang dipelajari, apa yang sulit, apa rencana besok. Coba tulis dengan kata Mandarin yang sudah kamu tahu!</p>
-          <textarea id="note" rows="5" placeholder="今天我学习了… / Hari ini aku belajar…">${u.esc(d.note || "")}</textarea>
+          <textarea id="note" rows="5" aria-label="Catatan belajar hari ini" placeholder="今天我学习了… / Hari ini aku belajar…">${u.esc(d.note || "")}</textarea>
           <p class="small faint" id="noteSaved"></p>
         </div>
       </div>
 
-      <div class="card" style="margin-top:16px"><div class="card-title"><h2>📊 Menit per hari per skill (${period} hari)</h2></div><div id="bars"></div></div>
+      <div class="card" style="margin-top:16px"><div class="card-title"><h2>Menit per hari per skill (${period} hari)</h2></div><div id="bars"></div></div>
       <div class="grid g2" style="margin-top:16px">
-        <div class="card"><h2>⚖️ Keseimbangan skill (${period} hari)</h2><p class="small muted">Idealnya tidak ada skill yang tertinggal jauh — terutama Mendengar & Berbicara.</p><div id="skillBars"></div></div>
-        <div class="card"><h2>📈 Pertumbuhan kosakata (30 hari)</h2><div id="vLine"></div></div>
+        <div class="card"><h2>Keseimbangan skill (${period} hari)</h2><p class="small muted">Idealnya tidak ada skill yang tertinggal jauh — terutama Mendengar & Berbicara.</p><div id="skillBars"></div></div>
+        <div class="card"><h2>Pertumbuhan kosakata (30 hari)</h2><div id="vLine"></div></div>
       </div>
-      <div class="card" style="margin-top:16px"><div class="card-title"><h2>🗓️ Kalender setahun</h2></div><div id="heat"></div></div>
+      <div class="card" style="margin-top:16px"><div class="card-title"><h2>Kalender setahun</h2></div><div id="heat"></div></div>
 
       <div class="card" style="margin-top:16px">
-        <div class="card-title"><h2>📒 Catatan manual</h2><button class="btn sm" id="csv">⬇ Ekspor CSV harian</button></div>
-        ${st.log.length ? `<div class="tbl-wrap"><table class="tbl"><tr><th>Tanggal</th><th>Skill</th><th>Menit</th><th>Catatan</th><th></th></tr>
+        <div class="card-title"><h2>Catatan manual</h2><button class="btn sm" id="csv">${u.ic("download")} Ekspor CSV harian</button></div>
+        ${st.log.length ? `<div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabel (bisa digulir)"><table class="tbl"><tr><th>Tanggal</th><th>Skill</th><th>Menit</th><th>Catatan</th><th></th></tr>
           ${st.log.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 60).map((l) => { const s = HSK.skills.find((x) => x.id === l.skill) || { icon: "", name: l.skill };
-            return `<tr><td>${u.fmtDay(l.date)}</td><td>${s.icon} ${s.name}</td><td>${l.min}</td><td>${u.esc(l.note || "")}</td><td><button class="btn sm ghost" data-del="${l.id}" title="Hapus">🗑️</button></td></tr>`; }).join("")}</table></div>`
+            return `<tr><td>${u.fmtDay(l.date)}</td><td>${s.name}</td><td>${l.min}</td><td>${u.esc(l.note || "")}</td><td><button class="btn sm ghost" data-del="${l.id}" title="Hapus" aria-label="Hapus">${u.ic("trash")}</button></td></tr>`; }).join("")}</table></div>`
           : `<p class="muted">Belum ada catatan manual.</p>`}
       </div>`;
 
@@ -82,7 +82,7 @@ App.views.jurnal = {
       e.preventDefault();
       const min = +form.min.value; if (!min) return;
       S.addLog({ date: form.date.value || today, skill: form.skill.value, min, note: form.note.value.trim() });
-      u.toast(`✅ ${min} menit dicatat`); App.go(location.hash || "#/jurnal");
+      u.toast(`${min} menit dicatat`); App.go(location.hash || "#/jurnal");
     };
     let nt; u.$("#note", el).oninput = (e) => { clearTimeout(nt); nt = setTimeout(() => { S.day(today).note = e.target.value; S.save(); u.$("#noteSaved", el).textContent = "Tersimpan ✓"; }, 500); };
     u.$$("[data-del]", el).forEach((b) => b.onclick = () => { if (confirm("Hapus catatan ini?")) { S.removeLog(b.dataset.del); App.go(location.hash); } });

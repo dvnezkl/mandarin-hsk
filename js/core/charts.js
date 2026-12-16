@@ -45,8 +45,8 @@ App.charts = (function () {
     SK.forEach((s, i) => {
       const v = values[s.id] || 0, [x, y] = pt(i, Math.max(0.02, v)), [lx, ly] = pt(i, 1.22);
       g += `<circle cx="${x}" cy="${y}" r="5" fill="${col(s.id)}" stroke="var(--surface)" stroke-width="2"/>`;
-      g += `<circle cx="${x}" cy="${y}" r="14" fill="transparent" data-tip="${s.icon} ${s.name}: <b>${Math.round(v * 100)}%</b>"/>`;
-      g += `<text x="${lx}" y="${ly - 4}" text-anchor="middle" style="font:600 12px var(--font);fill:var(--text)">${s.icon} ${s.short}</text>`;
+      g += `<circle cx="${x}" cy="${y}" r="14" fill="transparent" data-tip="${s.name}: <b>${Math.round(v * 100)}%</b>"/>`;
+      g += `<text x="${lx}" y="${ly - 4}" text-anchor="middle" style="font:600 12px var(--font);fill:var(--text)">${s.short}</text>`;
       g += `<text x="${lx}" y="${ly + 11}" text-anchor="middle" style="font:500 11px var(--font);fill:var(--text-3)">${Math.round(v * 100)}%</text>`;
     });
     mount(el, `<svg class="chart" viewBox="0 0 ${size} ${size + 8}">${g}</svg>`);
@@ -104,7 +104,7 @@ App.charts = (function () {
           : `<rect x="${x}" y="${y0 - hgt}" width="${bw}" height="${hgt}" fill="${col(s.id)}"/>`;
         acc += m;
       });
-      const tipTxt = `<b>${u.fmtDay(d.k, true)}</b><br>${SK.map((s) => d.v[s.id] > 0 ? `${s.icon} ${s.name}: ${Math.round(d.v[s.id] / 60)} mnt` : "").filter(Boolean).join("<br>") || "Belum ada aktivitas"}<br>Total: <b>${Math.round(total)} mnt</b>`;
+      const tipTxt = `<b>${u.fmtDay(d.k, true)}</b><br>${SK.map((s) => d.v[s.id] > 0 ? `${s.name}: ${Math.round(d.v[s.id] / 60)} mnt` : "").filter(Boolean).join("<br>") || "Belum ada aktivitas"}<br>Total: <b>${Math.round(total)} mnt</b>`;
       g += `<rect x="${x - 6}" y="${pt}" width="${bw + 12}" height="${H - pb - pt}" fill="transparent" data-tip="${u.esc(tipTxt)}"/>`;
       const dd = u.parseDay(d.k);
       const every = Math.max(1, Math.ceil((days * 24) / (W - pl)));
@@ -121,7 +121,7 @@ App.charts = (function () {
   function skillBars(el, secs) {
     const max = Math.max(1, ...Object.values(secs));
     el.innerHTML = SK.map((s) => `<div class="row" style="gap:8px;margin:6px 0" data-tip="${s.name}: ${u.fmtMin(secs[s.id] || 0)}">
-      <span style="width:104px;font-size:.85rem">${s.icon} ${s.name}</span>
+      <span style="width:104px;font-size:.85rem">${s.name}</span>
       <div style="flex:1;height:14px;background:var(--surface-2);border-radius:4px;overflow:hidden">
         <div style="height:100%;width:${((secs[s.id] || 0) / max) * 100}%;background:${col(s.id)};border-radius:0 4px 4px 0"></div></div>
       <span class="small muted" style="width:76px;text-align:right">${u.fmtMin(secs[s.id] || 0)}</span></div>`).join("");

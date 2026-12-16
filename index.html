@@ -2,27 +2,57 @@
 <html lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>学中文 · Belajar Mandarin HSK</title>
   <meta name="description" content="Aplikasi belajar Mandarin berbasis kurikulum HSK 3.0, dalam Bahasa Indonesia.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23c92a2a'/><text x='32' y='46' font-size='38' text-anchor='middle' fill='white' font-family='sans-serif'>中</text></svg>">
-  <link rel="stylesheet" href="css/style.css?v=15">
+  <meta name="theme-color" content="#f7f5f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#141312" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23b42318'/><text x='32' y='46' font-size='38' text-anchor='middle' fill='white' font-family='sans-serif'>中</text></svg>">
+  <!-- ?v= adalah hash isi file, diisi otomatis oleh `npm run build:version` (dicek di CI). Jangan diubah manual. -->
+  <link rel="stylesheet" href="css/tokens.css?v=d70b0012c6">
+  <link rel="stylesheet" href="css/style.css?v=343b540bd8">
 </head>
 <body>
+  <!-- Ikon antarmuka (garis 24×24). Dipakai lewat App.u.ic("nama") atau <use href="#i-nama">. -->
+  <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1H15v-6H9v6H4.5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3.5 3.5v17h17"/><path d="m7.5 14.5 4-4 3 3 5.5-6"/></symbol>
+    <symbol id="i-cards" viewBox="0 0 24 24"><rect x="3.5" y="7" width="13" height="13.5" rx="2"/><path d="M7.5 3.5h11a2 2 0 0 1 2 2v11"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 4.5v14c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2v-14C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v14"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m9 4.5-5.5 2v13l5.5-2 6 2 5.5-2v-13l-5.5 2z"/><path d="M9 4.5v13M15 6.5v13"/></symbol>
+    <symbol id="i-journal" viewBox="0 0 24 24"><path d="M5 20.5v-7M10 20.5v-13M15 20.5v-9M20 20.5v-16"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 6.5h9M17 6.5h3M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6.5 9H3.5v6h3L11 19z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7.5 5v14l11-7z" fill="currentColor"/></symbol>
+    <symbol id="i-replay" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5"/><path d="M4 4v4.5h4.5"/></symbol>
+    <symbol id="i-slow" viewBox="0 0 24 24"><path d="M4 17.5a8 8 0 1 1 16 0"/><path d="m12 17.5-4-4"/></symbol>
+    <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="11" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v2.5"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M15.5 4.5 19.5 8.5 8.5 19.5H4.5v-4z"/><path d="m13 7 4 4"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5M12 17.5v.01"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.5v.01"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v12M7 10.5l5 5 5-5M4.5 20.5h15"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 20.5v-12M7 13.5l5-5 5 5M4.5 3.5h15"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13.5h9l1-13.5"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#view">Langsung ke isi</a>
   <div class="app">
-    <nav class="sidebar" id="nav">
+    <nav class="sidebar" id="nav" aria-label="Navigasi utama">
       <a class="brand" href="#/">
-        <span class="brand-logo">中</span>
+        <span class="brand-logo" aria-hidden="true">中</span>
         <span class="brand-text"><b>学中文</b><small>Belajar HSK</small></span>
       </a>
-      <a class="nav-item" href="#/" data-route="dashboard"><span>🏠</span><em>Hari Ini</em></a>
-      <a class="nav-item" href="#/misi" data-route="misi"><span>🎯</span><em>Misi</em></a>
-      <a class="nav-item" href="#/progres" data-route="progres"><span>📈</span><em>Tracker</em></a>
-      <a class="nav-item" href="#/review" data-route="review"><span>🃏</span><em>Review</em><i class="badge" id="dueBadge" hidden></i></a>
-      <a class="nav-item" href="#/lab" data-route="lab"><span>📘</span><em>Acuan</em></a>
-      <a class="nav-item" href="#/kurikulum" data-route="kurikulum"><span>🗺️</span><em>Kurikulum</em></a>
-      <a class="nav-item" href="#/jurnal" data-route="jurnal"><span>📊</span><em>Jurnal</em></a>
-      <a class="nav-item" href="#/pengaturan" data-route="pengaturan"><span>⚙️</span><em>Pengaturan</em></a>
+      <a class="nav-item" href="#/" data-route="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg><em>Hari Ini</em></a>
+      <a class="nav-item" href="#/misi" data-route="misi"><svg class="ic" aria-hidden="true"><use href="#i-target"/></svg><em>Misi</em></a>
+      <a class="nav-item" href="#/progres" data-route="progres"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg><em>Tracker</em></a>
+      <a class="nav-item" href="#/review" data-route="review"><svg class="ic" aria-hidden="true"><use href="#i-cards"/></svg><em>Review</em><i class="badge" id="dueBadge" hidden></i></a>
+      <a class="nav-item" href="#/lab" data-route="lab"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><em>Acuan</em></a>
+      <a class="nav-item" href="#/kurikulum" data-route="kurikulum"><svg class="ic" aria-hidden="true"><use href="#i-map"/></svg><em>Kurikulum</em></a>
+      <a class="nav-item" href="#/jurnal" data-route="jurnal"><svg class="ic" aria-hidden="true"><use href="#i-journal"/></svg><em>Jurnal</em></a>
+      <a class="nav-item" href="#/pengaturan" data-route="pengaturan"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg><em>Pengaturan</em></a>
       <div class="nav-foot" id="navTimer" title="Waktu belajar aktif hari ini (dihitung otomatis)"></div>
     </nav>
     <main class="main" id="view" tabindex="-1"></main>
@@ -30,33 +60,33 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Data -->
-  <script src="js/data/curriculum.js?v=15"></script>
-  <script src="js/data/hsk1-a.js?v=15"></script>
-  <script src="js/data/hsk1-b.js?v=15"></script>
-  <script src="js/data/missions.js?v=15"></script>
-  <script src="js/data/hanzi.js?v=15"></script>
-  <script src="js/data/sources.js?v=15"></script>
-  <script src="js/data/syllabus.js?v=15"></script>
-  <script src="js/data/grammar-qa.js?v=15"></script>
+  <script src="js/data/curriculum.js?v=016218adc2"></script>
+  <script src="js/data/hsk1-a.js?v=4e0b9c3a8c"></script>
+  <script src="js/data/hsk1-b.js?v=006a96f5e3"></script>
+  <script src="js/data/missions.js?v=ca6593f232"></script>
+  <script src="js/data/hanzi.js?v=bbeb5e1765"></script>
+  <script src="js/data/sources.js?v=fa5a781e21"></script>
+  <script src="js/data/syllabus.js?v=c5cd0389a7"></script>
+  <script src="js/data/grammar-qa.js?v=5e19b959c4"></script>
   <!-- Inti -->
-  <script src="js/core/util.js?v=15"></script>
-  <script src="js/core/store.js?v=15"></script>
-  <script src="js/core/audio.js?v=15"></script>
-  <script src="js/core/strokes.js?v=15"></script>
-  <script src="js/core/hanzi.js?v=15"></script>
-  <script src="js/core/syllabus.js?v=15"></script>
-  <script src="js/core/charts.js?v=15"></script>
-  <script src="js/core/quiz.js?v=15"></script>
+  <script src="js/core/util.js?v=874bf9184a"></script>
+  <script src="js/core/store.js?v=b62c3736f6"></script>
+  <script src="js/core/audio.js?v=ed4275ff9d"></script>
+  <script src="js/core/strokes.js?v=a671f918f0"></script>
+  <script src="js/core/hanzi.js?v=19f7f6b462"></script>
+  <script src="js/core/syllabus.js?v=010ef14402"></script>
+  <script src="js/core/charts.js?v=e9c9e7d547"></script>
+  <script src="js/core/quiz.js?v=6f66a9d984"></script>
   <!-- Halaman -->
-  <script src="js/views/dashboard.js?v=15"></script>
-  <script src="js/views/kurikulum.js?v=15"></script>
-  <script src="js/views/unit.js?v=15"></script>
-  <script src="js/views/misi.js?v=15"></script>
-  <script src="js/views/progres.js?v=15"></script>
-  <script src="js/views/review.js?v=15"></script>
-  <script src="js/views/lab.js?v=15"></script>
-  <script src="js/views/jurnal.js?v=15"></script>
-  <script src="js/views/pengaturan.js?v=15"></script>
-  <script src="js/app.js?v=15"></script>
+  <script src="js/views/dashboard.js?v=ec554ddea0"></script>
+  <script src="js/views/kurikulum.js?v=3b6ca4a489"></script>
+  <script src="js/views/unit.js?v=fe43c250bb"></script>
+  <script src="js/views/misi.js?v=a02c6bb943"></script>
+  <script src="js/views/progres.js?v=810386852e"></script>
+  <script src="js/views/review.js?v=d7e8e29ac9"></script>
+  <script src="js/views/lab.js?v=254415f12f"></script>
+  <script src="js/views/jurnal.js?v=52ab4d9c28"></script>
+  <script src="js/views/pengaturan.js?v=a4c5cd7245"></script>
+  <script src="js/app.js?v=3a39d156f1"></script>
 </body>
 </html>

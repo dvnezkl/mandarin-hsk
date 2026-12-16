@@ -24,7 +24,9 @@ python -m http.server 5173
 
 Lalu buka <http://localhost:5173>.
 
-**Opsi C:** buka `index.html` langsung. Hampir semua fitur jalan, tetapi mikrofon (Berbicara & Tone Scope) paling andal lewat `localhost`.
+**Opsi C (pengembang, butuh Node 20+):** `npm run serve` menjalankan server statis tanpa dependensi di <http://127.0.0.1:5173>.
+
+**Opsi D:** buka `index.html` langsung. Hampir semua fitur jalan, tetapi mikrofon (Berbicara & Tone Scope) paling andal lewat `localhost`.
 
 **Browser terbaik: Microsoft Edge** (suara Mandarin natural "Xiaoxiao" + pengenalan suara) atau Google Chrome.
 Jika suara tidak keluar, buka *Windows Settings → Time & language → Speech → Add voices → Chinese (Simplified, China)*.
@@ -63,6 +65,60 @@ flowchart LR
 | **Inti** | State, SRS, audio, kuis, grafik | Vanilla JS, tanpa framework atau library (kecuali Hanzi Writer via CDN) |
 | **Halaman** | 9 halaman, router berbasis hash | `#/misi/m05/pola`, `#/progres/kata`, `#/unit/h1u03/grammar`, `#/lab/scope`, dst. |
 | **Penyimpanan** | `localStorage` | Backup dan pindah perangkat lewat *Pengaturan → Ekspor/Impor JSON* |
+| **Tampilan** | `css/tokens.css` + `css/style.css` | Semua warna, ukuran huruf, jarak dan radius adalah token; komponen tidak memakai nilai mentah |
+
+### Aturan desain sistem
+
+- **Skema data versi.** `store.js` punya `SCHEMA_VERSION` dan `MIGRATIONS`.
+  - Setiap perubahan bentuk data: naikkan versinya dan tambahkan satu langkah migrasi.
+  - `normalize()` memperbaiki tipe yang rusak (impor lama, edit manual) supaya aplikasi tidak crash.
+- **Data tidak pernah ditimpa diam-diam.**
+  - JSON yang tidak terbaca disalin ke `hsk-tracker-v1.rusak-<waktu>` sebelum aplikasi mulai dari nol.
+  - Gagal simpan (penyimpanan penuh) memunculkan peringatan.
+  - Dua tab terbuka disinkronkan lewat event `storage`.
+- **Listener per halaman.**
+  - Listener global di halaman memakai `{ signal: App.viewSignal }`; router membatalkannya saat pindah halaman.
+  - Pop-up ditutup otomatis saat pindah halaman.
+- **Ikon.** Pakai `App.u.ic("nama")` (sprite SVG di `index.html`), bukan emoji. Tombol yang isinya hanya ikon wajib punya `aria-label`.
+- **Cache-busting otomatis.** `?v=` di `index.html` adalah hash isi file. Setelah mengubah JS/CSS, jalankan `npm run build:version`; CI menolak hash yang usang.
+
+---
+
+## 🛠️ Pengembangan & pipeline (CI/CD)
+
+```powershell
+npm ci                               # sekali, memasang alat dev (ESLint, Stylelint, Playwright, axe)
+npx playwright install chromium      # sekali, browser untuk tes
+npm run ci                           # lint + validator data + tes E2E, sama seperti di GitHub
+```
+
+| Perintah | Isi |
+|---|---|
+| `npm run lint` | ESLint (bug JS: variabel tak terdefinisi, dsb.) + Stylelint (CSS) |
+| `npm run validate` | `tools/validate/vmis.js` (urutan kata/grammar misi) dan `vhz.js` (hanzi, CC-CEDICT, silabus 70 poin) |
+| `npm run build:version` | Isi ulang `?v=` di `index.html` dengan hash isi file |
+| `npm run test:e2e` | Playwright: semua rute termuat tanpa error konsol, tes ketahanan data, axe WCAG 2.2 AA (terang & gelap, desktop & ponsel) |
+
+**Alur rilis:**
+
+```mermaid
+flowchart LR
+  B[branch fitur] --> PR[Pull request]
+  PR --> CI{GitHub Actions<br/>lint · validator · hash aset<br/>Playwright + axe · Lighthouse}
+  PR --> PV[Vercel preview<br/>URL per PR]
+  CI -- hijau + review --> M[merge ke main]
+  M --> PROD[Vercel produksi]
+```
+
+1. **Jangan push langsung ke `main`.** `main` otomatis ter-deploy ke produksi.
+2. Kerjakan di branch, lalu buka pull request.
+3. Vercel membuat **preview deploy** untuk setiap PR (URL muncul di PR).
+4. GitHub Actions (`.github/workflows/ci.yml`) menjalankan tiga job: `check`, `e2e` dan `lighthouse`. Lighthouse gagal bila skor aksesibilitas < 0,95.
+5. Merge setelah CI hijau. Vercel lalu men-deploy `main` ke produksi.
+
+Disarankan: aktifkan *branch protection* di GitHub (Settings → Branches → `main` → wajib PR + status check `CI`).
+
+Audit UI/UX dan desain sistem yang menjadi dasar aturan di atas: [`docs/audit-ui-sistem.md`](docs/audit-ui-sistem.md).
 
 ---
 
@@ -168,7 +224,7 @@ HSK.units.push({
 });
 ```
 
-Lalu tambahkan `<script src="js/data/hsk2.js">` di `index.html`.
+Lalu tambahkan `<script src="js/data/hsk2.js?v=0"></script>` di `index.html` dan jalankan `npm run build:version` untuk mengisi hash-nya.
 
 ---
 

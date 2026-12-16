@@ -12,7 +12,7 @@ App.views.unit = (function () {
     if (newly) {
       S.incFlag("skillDone");
       const name = HSK.skills.find((s) => s.id === sk).name;
-      u.toast(S.unitDone(unitId) ? "🎉 Unit selesai! Semua 6 skill lulus." : `✅ ${name} lulus!`);
+      u.toast(S.unitDone(unitId) ? "Unit selesai! Semua 6 skill lulus." : `${name} lulus!`);
     }
     App.refreshChrome();
   }
@@ -50,10 +50,10 @@ App.views.unit = (function () {
     el.innerHTML = `
       <div class="crumb"><a href="#/kurikulum">Kurikulum</a> › HSK ${un.level} › Unit ${un.no}</div>
       <div class="page-head">
-        <div><h1>${un.icon} Unit ${un.no}: ${u.esc(un.title)}</h1><p>🎯 ${u.esc(un.goal)}</p></div>
+        <div><h1>Unit ${un.no}: ${u.esc(un.title)}</h1><p>${u.esc(un.goal)}</p></div>
         <div class="row">${prev ? `<a class="btn sm" href="#/unit/${prev.id}">‹ Unit ${prev.no}</a>` : ""}${next ? `<a class="btn sm" href="#/unit/${next.id}">Unit ${next.no} ›</a>` : ""}</div>
       </div>
-      <div class="tabs">${HSK.skills.map((s, i) => `<button class="tab ${s.id === tab ? "active" : ""}" data-tab="${s.id}">${s.icon} ${s.name} ${pr[i] ? '<span class="ok">✓</span>' : ""}</button>`).join("")}</div>
+      <div class="tabs">${HSK.skills.map((s, i) => `<button class="tab ${s.id === tab ? "active" : ""}" data-tab="${s.id}">${s.name} ${pr[i] ? '<span class="ok">✓</span>' : ""}</button>`).join("")}</div>
       <div id="tabBody"></div>`;
     u.$$(".tab", el).forEach((b) => b.onclick = () => App.go(`#/unit/${un.id}/${b.dataset.tab}`));
     S.track(tab);
@@ -65,20 +65,20 @@ App.views.unit = (function () {
   function vocab(body, un) {
     const inSRS = un.words.filter((w) => S.state.srs[w[0]]).length;
     body.innerHTML = `
-      <div class="callout info" style="margin-bottom:14px">Klik kartu untuk mendengar, klik <b>✍️</b> untuk melihat animasi urutan goresan. Warna = nada:
+      <div class="callout info" style="margin-bottom:14px">Klik kartu untuk mendengar, klik <b>${u.ic("pen")}</b> untuk melihat animasi urutan goresan. Warna = nada:
         <b class="t1">1 ˉ</b> · <b class="t2">2 ˊ</b> · <b class="t3">3 ˇ</b> · <b class="t4">4 ˋ</b> · <b class="t5">netral</b>.
         Alur: <b>Mode Belajar</b> (lihat semua kartu) → kata masuk SRS → <b>Uji Kosakata</b> (≥ 80%) untuk lulus.</div>
       <div class="row" style="margin-bottom:14px">
-        <button class="btn primary" id="learnBtn">▶ Mode Belajar (${un.words.length} kartu)</button>
-        <button class="btn" id="testBtn">📝 Uji Kosakata</button>
-        <button class="btn" id="playAll">🔊 Putar semua</button>
-        <span class="spacer"></span><span class="pill ${inSRS === un.words.length ? "good" : ""}">🃏 ${inSRS}/${un.words.length} di SRS</span>
+        <button class="btn primary" id="learnBtn">${u.ic("play")} Mode Belajar (${un.words.length} kartu)</button>
+        <button class="btn" id="testBtn">Uji Kosakata</button>
+        <button class="btn" id="playAll">${u.ic("sound")} Putar semua</button>
+        <span class="spacer"></span><span class="pill ${inSRS === un.words.length ? "good" : ""}">${inSRS}/${un.words.length} di SRS</span>
       </div>
       <div id="vArea"><div class="word-grid">${un.words.map(([hz, py, mean, pos]) => `
-        <div class="word" data-say="${hz}"><span class="tag-pos pos">${pos}</span>
-          <div class="hz">${u.hzHTML(hz, py)}</div><div>${u.pyHTML(py)}</div><div class="mean">${u.esc(mean)}</div>
-          ${S.state.srs[hz] ? `<span class="srs-mark" title="Ada di SRS">🃏</span>` : ""}
-          <button class="stroke-btn" data-stroke="${hz}" title="Lihat urutan goresan" aria-label="Urutan goresan ${hz}">✍️</button></div>`).join("")}</div></div>`;
+        <div class="word" data-say="${u.esc(hz)}"><span class="tag-pos pos">${u.esc(pos)}</span>
+          <button type="button" class="hz say-btn" data-say="${u.esc(hz)}" aria-label="Dengarkan ${u.esc(hz)}">${u.hzHTML(hz, py)}</button><div>${u.pyHTML(py)}</div><div class="mean">${u.esc(mean)}</div>
+          ${S.state.srs[hz] ? `<span class="srs-mark" title="Ada di SRS"></span>` : ""}
+          <button class="stroke-btn" data-stroke="${hz}" title="Lihat urutan goresan" aria-label="Urutan goresan ${hz}">${u.ic("pen")}</button></div>`).join("")}</div></div>`;
 
     u.$("#playAll", body).onclick = async (e) => {
       const btn = e.currentTarget; btn.disabled = true;
@@ -96,8 +96,8 @@ App.views.unit = (function () {
       const ex = findExample(un, hz);
       area.innerHTML = `<div class="flash">
         <div class="quiz-top"><span class="small muted">${i + 1} / ${un.words.length}</span><div class="progress"><i style="width:${(i / un.words.length) * 100}%"></i></div></div>
-        <div class="flash-card" data-say="${hz}">
-          <div class="hz">${u.hzHTML(hz, py)}</div><div class="py">${u.pyHTML(py)}</div>
+        <div class="flash-card" data-say="${u.esc(hz)}">
+          <button type="button" class="hz say-btn" data-say="${u.esc(hz)}" aria-label="Dengarkan ${u.esc(hz)}">${u.hzHTML(hz, py)}</button><div class="py">${u.pyHTML(py)}</div>
           <div class="mean">${u.esc(mean)} <span class="tag-pos">${pos}</span></div>
           <div id="lmStrokes" class="flash-strokes"></div>
           <div class="flash-bedah">${App.hanzi.breakdown(hz, { compact: true })}</div>
@@ -106,7 +106,7 @@ App.views.unit = (function () {
         </div>
         <div class="row" style="justify-content:center;margin-top:14px">
           <button class="btn" id="pv" ${i === 0 ? "disabled" : ""}>‹ Sebelumnya</button>
-          ${ex ? `<button class="btn" data-say="${u.esc(ex[0])}">🔊 Contoh</button>` : ""}
+          ${ex ? `<button class="btn" data-say="${u.esc(ex[0])}">${u.ic("sound")} Contoh</button>` : ""}
           <button class="btn primary" id="nx">${i === un.words.length - 1 ? "Selesai ✓" : "Berikutnya ›"}</button></div>
         <p class="small faint" style="margin-top:10px">Tips: ucapkan keras-keras setiap kata 2× sebelum lanjut. <kbd>→</kbd> berikutnya</p></div>`;
       App.audio.speak(hz);
@@ -115,13 +115,13 @@ App.views.unit = (function () {
       u.$("#nx", area).onclick = () => {
         if (i < un.words.length - 1) { i++; show(); return; }
         let added = 0; un.words.forEach((w) => { if (S.addToSRS(w[0])) added++; });
-        u.toast(added ? `🃏 ${added} kata baru masuk SRS. Sekarang uji dirimu!` : "Semua kata sudah di SRS.");
+        u.toast(added ? `${added} kata baru masuk SRS. Sekarang uji dirimu!` : "Semua kata sudah di SRS.");
         App.refreshChrome();
         vocabTest(area, un);
       };
     }
     const keyH = (e) => { if (!area.isConnected) return document.removeEventListener("keydown", keyH); if (e.key === "ArrowRight") u.$("#nx", area)?.click(); if (e.key === "ArrowLeft") u.$("#pv", area)?.click(); };
-    document.addEventListener("keydown", keyH);
+    document.addEventListener("keydown", keyH, { signal: App.viewSignal });
     show();
   }
 
@@ -160,7 +160,7 @@ App.views.unit = (function () {
     body.innerHTML = `
       <div class="callout info" style="margin-bottom:14px">Grammar Mandarin = <b>urutan kata</b>. Tidak ada konjugasi, tenses, atau bentuk jamak pada kata kerja.
         Baca setiap pola seperti rumus. Legenda: <span class="fx subj" style="padding:1px 6px">Subjek</span> <span class="fx verb" style="padding:1px 6px">Kata kerja</span> <span class="fx obj" style="padding:1px 6px">Objek/benda</span> <span class="fx adj" style="padding:1px 6px">Kata sifat</span> <span class="fx time" style="padding:1px 6px">Waktu</span> <span class="fx place" style="padding:1px 6px">Tempat/orang</span> <span class="fx key" style="padding:1px 6px">kata kunci</span></div>
-      <div class="row" style="margin-bottom:14px"><button class="btn primary" id="gTest">📝 Uji Grammar (${un.grammar.length * 3} soal)</button>
+      <div class="row" style="margin-bottom:14px"><button class="btn primary" id="gTest">Uji Grammar (${un.grammar.length * 3} soal)</button>
         ${st.attempts ? `<span class="pill ${st.done ? "good" : "warn"}">Skor terbaik ${Math.round(st.best * 100)}%</span>` : ""}</div>
       <div id="gArea" data-nw-mis="${(App.data.missionsOfUnit[un.id] || []).slice(-1)[0]?.id || ""}">${un.grammar.map((g, gi) => `
         <div class="card gp" data-nw-box>
@@ -168,9 +168,9 @@ App.views.unit = (function () {
           <div class="formula">${formulaHTML(g.formula)}</div>
           ${App.syl.cite(g.id)}
           <p>${u.esc(g.explain)}</p>
-          ${g.examples.map((ex) => `<div class="ex-line"><button class="icon-btn" data-say="${u.esc(u.cleanZh(ex[0]))}">🔊</button>
+          ${g.examples.map((ex) => `<div class="ex-line"><button class="icon-btn" data-say="${u.esc(u.cleanZh(ex[0]))}" aria-label="Dengarkan">${u.ic("sound")}</button>
             <div><div class="zh">${u.esc(u.cleanZh(ex[0]))}</div><div class="py">${u.esc(ex[1])}</div><div class="id">${u.esc(ex[2])}</div></div></div>`).join("")}
-          ${(g.mistakes || []).map((m) => `<div class="mistake"><span class="x">✗</span><span class="zh">${u.esc(m[0])}</span><span class="v">✓</span><span class="zh">${u.esc(m[1])}</span><span class="why">💡 ${u.esc(m[2])}</span></div>`).join("")}
+          ${(g.mistakes || []).map((m) => `<div class="mistake"><span class="x">✗</span><span class="zh">${u.esc(m[0])}</span><span class="v">✓</span><span class="zh">${u.esc(m[1])}</span><span class="why">${u.esc(m[2])}</span></div>`).join("")}
         </div>`).join("")}</div>`;
     u.$("#gTest", body).onclick = () => grammarTest(u.$("#gArea", body), un);
   }
@@ -193,16 +193,16 @@ App.views.unit = (function () {
     const D = un.dialogue, set = S.state.settings;
     body.innerHTML = `
       <div class="card">
-        <div class="card-title"><h2>📖 ${u.esc(D.title)}</h2>
+        <div class="card-title"><h2>${u.esc(D.title)}</h2>
           <div class="row"><label class="small"><input type="checkbox" id="tPy" ${set.showPinyin ? "checked" : ""}> Pinyin</label>
           <label class="small"><input type="checkbox" id="tId"> Terjemahan</label>
-          <button class="btn sm" id="playD">▶ Putar dialog</button></div></div>
+          <button class="btn sm" id="playD">${u.ic("play")} Putar dialog</button></div></div>
         <p class="small muted">Strategi: (1) baca hanzi + pinyin, tebak artinya; (2) nyalakan terjemahan untuk cek; (3) putar audio dan ikuti dengan mata; (4) jawab kuis.</p>
         <div id="dLines">${D.lines.map((l, k) => `<div class="dialog-line" data-k="${k}"><div class="who">${u.esc(l[0])}</div>
           <div><div class="zh">${u.esc(l[1])}</div><div class="py">${u.esc(l[2])}</div><div class="id hidden">${u.esc(l[3])}</div></div>
-          <button class="icon-btn" data-say="${u.esc(l[1])}">🔊</button></div>`).join("")}</div>
+          <button class="icon-btn" data-say="${u.esc(l[1])}" aria-label="Dengarkan">${u.ic("sound")}</button></div>`).join("")}</div>
       </div>
-      <div class="card"><div class="card-title"><h2>❓ Kuis pemahaman</h2></div><div id="rQuiz"><button class="btn primary" id="rStart">Mulai kuis (${D.questions.length} soal)</button></div></div>`;
+      <div class="card"><div class="card-title"><h2>Kuis pemahaman</h2></div><div id="rQuiz"><button class="btn primary" id="rStart">Mulai kuis (${D.questions.length} soal)</button></div></div>`;
     const lines = u.$("#dLines", body);
     const applyT = () => {
       u.$$(".py", lines).forEach((x) => x.classList.toggle("hidden", !u.$("#tPy", body).checked));
@@ -227,7 +227,7 @@ App.views.unit = (function () {
 
   /* =================== MENDENGAR =================== */
   function listening(body, un) {
-    body.innerHTML = `<div class="callout info" style="margin-bottom:14px">🎧 Dengarkan, lalu pilih jawaban <b>tanpa melihat pinyin</b>. Tekan 🐢 untuk versi pelan. Lulus ≥ 80%.
+    body.innerHTML = `<div class="callout info" style="margin-bottom:14px">Dengarkan, lalu pilih jawaban <b>tanpa melihat pinyin</b>. Tekan ${u.ic("slow")} untuk versi pelan. Lulus ≥ 80%.
       Gunakan headphone & coba tutup mata saat audio diputar.</div><div id="lArea"></div>`;
     const area = u.$("#lArea", body);
     const build = () => {
@@ -244,7 +244,7 @@ App.views.unit = (function () {
       });
       App.quiz.run(area, items, { passMark: 0.8, onFinish: (sc) => skillPassed(un.id, "listening", sc, 0.8), onRetry: build });
     };
-    area.innerHTML = `<div style="text-align:center;padding:30px"><div style="font-size:3rem">🎧</div><p>10 soal: 6 kata + 4 kalimat dari unit ini.</p><button class="btn primary lg" id="lStart">Mulai</button></div>`;
+    area.innerHTML = `<div style="text-align:center;padding:30px"><p>10 soal: 6 kata + 4 kalimat dari unit ini.</p><button class="btn primary lg" id="lStart">Mulai</button></div>`;
     u.$("#lStart", area).onclick = build;
   }
 
@@ -259,22 +259,22 @@ App.views.unit = (function () {
     const good = () => items.filter((it) => (S.state.speaking[it.zh] || 0) >= 70).length;
     const sr = App.audio.canRecognize;
     body.innerHTML = `
-      <div class="callout info" style="margin-bottom:14px">🗣️ <b>Shadowing</b>: dengarkan → tirukan persis (nada & ritme) → rekam.
-        ${sr ? "Browser akan mengenali ucapanmu dan memberi skor kemiripan (≥ 70 = bagus)." : "⚠️ Browser ini tidak mendukung pengenalan suara — gunakan Chrome/Edge, atau nilai dirimu sendiri dengan jujur."}
+      <div class="callout info" style="margin-bottom:14px"><b>Shadowing</b>: dengarkan → tirukan persis (nada & ritme) → rekam.
+        ${sr ? "Browser akan mengenali ucapanmu dan memberi skor kemiripan (≥ 70 = bagus)." : "Browser ini tidak mendukung pengenalan suara — gunakan Chrome/Edge, atau nilai dirimu sendiri dengan jujur."}
         Lulus: <b>${target} item</b> dengan skor ≥ 70. Untuk melatih nada secara visual, gunakan <a href="#/lab/scope">Tone Scope</a>.</div>
       <div class="row" style="margin-bottom:12px"><span class="pill" id="spCount"></span></div>
       <div id="spList">${items.map((it, k) => `<div class="speak-item" data-k="${k}">
         <div><div class="zh">${u.esc(it.zh)}</div><div class="small muted">${u.esc(it.py)}</div><div class="small faint">${u.esc(it.id)}</div></div>
-        <div class="row" style="flex-wrap:nowrap"><button class="icon-btn" data-say="${u.esc(it.zh)}" title="Dengar">🔊</button><button class="icon-btn" data-say="${u.esc(it.zh)}" data-rate="0.55" title="Pelan">🐢</button>
-          ${sr ? `<button class="icon-btn rec" title="Rekam">🎙️</button>` : `<button class="btn sm self" data-v="85">👍 Mirip</button><button class="btn sm self" data-v="40">👎 Belum</button>`}</div>
+        <div class="row" style="flex-wrap:nowrap"><button class="icon-btn" data-say="${u.esc(it.zh)}" title="Dengar" aria-label="Dengarkan">${u.ic("sound")}</button><button class="icon-btn" data-say="${u.esc(it.zh)}" data-rate="0.55" title="Pelan" aria-label="Putar pelan">${u.ic("slow")}</button>
+          ${sr ? `<button class="icon-btn rec" title="Rekam" aria-label="Rekam suaramu">${u.ic("mic")}</button>` : `<button class="btn sm self" data-v="85">Mirip</button><button class="btn sm self" data-v="40">Belum</button>`}</div>
         <div class="res">${S.state.speaking[it.zh] != null ? `Skor terbaik: <span class="score" style="color:var(--${S.state.speaking[it.zh] >= 70 ? "good" : "warn"})">${S.state.speaking[it.zh]}</span>` : ""}</div></div>`).join("")}</div>`;
-    const upd = () => { const g = good(); u.$("#spCount", body).textContent = `✅ ${g}/${target} item bagus`; u.$("#spCount", body).className = `pill ${g >= target ? "good" : ""}`; if (g >= target) skillPassed(un.id, "speaking", 1, 1); };
+    const upd = () => { const g = good(); u.$("#spCount", body).textContent = `${g}/${target} item bagus`; u.$("#spCount", body).className = `pill ${g >= target ? "good" : ""}`; if (g >= target) skillPassed(un.id, "speaking", 1, 1); };
     const record = (it, row, score, heard) => {
       const prev = S.state.speaking[it.zh] || 0;
       S.state.speaking[it.zh] = Math.max(prev, score);
       if (score >= 70) S.incFlag("speak");
       S.save();
-      u.$(".res", row).innerHTML = `${heard != null ? `Terdengar: <span class="zh">${u.esc(heard || "(tidak terdengar)")}</span> · ` : ""}Skor: <span class="score" style="color:var(--${score >= 70 ? "good" : "warn"})">${score}</span>${score >= 70 ? " 🎉" : " — dengarkan lagi & ulangi"}`;
+      u.$(".res", row).innerHTML = `${heard != null ? `Terdengar: <span class="zh">${u.esc(heard || "(tidak terdengar)")}</span> · ` : ""}Skor: <span class="score" style="color:var(--${score >= 70 ? "good" : "warn"})">${score}</span>${score >= 70 ? "" : " — dengarkan lagi & ulangi"}`;
       upd();
     };
     u.$$(".speak-item", body).forEach((row) => {
@@ -309,7 +309,7 @@ App.views.unit = (function () {
     let writer = null;
 
     body.innerHTML = `
-      <div class="callout info" style="margin-bottom:14px">✍️ Pilih karakter → tonton <b>animasi urutan goresan</b> → <b>Kuis menulis</b> (gambar dengan mouse/jari/stylus).
+      <div class="callout info" style="margin-bottom:14px">${u.ic("pen")} Pilih karakter → tonton <b>animasi urutan goresan</b> → <b>Kuis menulis</b> (gambar dengan mouse/jari/stylus).
         Lulus per karakter jika kesalahan ≤ 3. Skill lulus setelah <b>${need}</b> karakter. Karakter baru di unit ini: ${chars.length}.</div>
       <div class="row" style="margin-bottom:12px"><span class="pill" id="wCount"></span></div>
       <div class="char-chips" id="chips" style="margin-bottom:16px"></div>
@@ -318,7 +318,7 @@ App.views.unit = (function () {
           <svg class="grid-bg" viewBox="0 0 280 280"><g stroke="var(--line)" stroke-dasharray="4 4"><line x1="0" y1="0" x2="280" y2="280"/><line x1="280" y1="0" x2="0" y2="280"/><line x1="140" y1="0" x2="140" y2="280"/><line x1="0" y1="140" x2="280" y2="140"/></g></svg>
           <div id="hwInner"></div></div>
           <div class="row" style="justify-content:center;margin-top:10px">
-            <button class="btn sm" id="wAnim">▶ Animasi</button><button class="btn sm primary" id="wQuiz">✍️ Kuis menulis</button><button class="btn sm" id="wOut">👁 Outline</button></div>
+            <button class="btn sm" id="wAnim">${u.ic("play")} Animasi</button><button class="btn sm primary" id="wQuiz">${u.ic("pen")} Kuis menulis</button><button class="btn sm" id="wOut">Outline</button></div>
           <p class="small faint" id="wMsg" style="text-align:center;margin-top:8px"></p></div>
         <div id="wInfo"></div>
       </div>`;
@@ -327,15 +327,15 @@ App.views.unit = (function () {
     const drawChips = () => {
       chipsEl.innerHTML = chars.map((c) => `<button class="chip ${c === cur ? "active" : ""} ${S.state.writing[c]?.passed ? "passed" : ""}" data-c="${c}">${c}</button>`).join("");
       u.$$(".chip", chipsEl).forEach((b) => b.onclick = () => { cur = b.dataset.c; drawChips(); load(); });
-      const n = passedN(); u.$("#wCount", body).textContent = `✅ ${n}/${need} karakter lulus`;
+      const n = passedN(); u.$("#wCount", body).textContent = `${n}/${need} karakter lulus`;
       u.$("#wCount", body).className = `pill ${n >= need ? "good" : ""}`;
     };
     const info = () => {
       const ws = App.data.wordsWithChar(cur).slice(0, 6);
       u.$("#wInfo", body).innerHTML = `<div class="card"><div class="row"><button class="icon-btn" style="width:76px;height:76px;font:500 2.6rem var(--font-kai)" data-say="${cur}">${cur}</button>
         <div><div class="small faint">Muncul dalam kata:</div>${ws.map((w) => `<div><span class="zh" style="font-size:1.1rem">${w.hz}</span> ${u.pyHTML(w.py)} <span class="muted small">— ${u.esc(w.mean)}</span></div>`).join("")}</div></div>
-        <p class="small muted" style="margin-top:10px">💡 Ingat aturan goresan: atas→bawah, kiri→kanan, horizontal sebelum vertikal, luar→dalam, tutup terakhir. Lihat <a href="#/lab/hanzi">Dasar Hanzi</a>.</p>
-        ${S.state.writing[cur] ? `<p class="small">Hasil terakhir: ${S.state.writing[cur].passed ? "✅ lulus" : "❌ belum"} · ${S.state.writing[cur].mistakes} kesalahan</p>` : ""}</div>`;
+        <p class="small muted" style="margin-top:10px">Ingat aturan goresan: atas→bawah, kiri→kanan, horizontal sebelum vertikal, luar→dalam, tutup terakhir. Lihat <a href="#/lab/hanzi">Dasar Hanzi</a>.</p>
+        ${S.state.writing[cur] ? `<p class="small">Hasil terakhir: ${S.state.writing[cur].passed ? "lulus" : "belum"} · ${S.state.writing[cur].mistakes} kesalahan</p>` : ""}</div>`;
     };
     const msg = (t) => { u.$("#wMsg", body).textContent = t; };
 
@@ -363,7 +363,7 @@ App.views.unit = (function () {
           const prev = S.state.writing[cur];
           S.state.writing[cur] = { passed: passed || !!prev?.passed, mistakes: s.totalMistakes, at: u.dayKey() };
           S.save();
-          msg(passed ? `🎉 Selesai dengan ${s.totalMistakes} kesalahan — lulus!` : `Selesai dengan ${s.totalMistakes} kesalahan. Coba lagi (maks 3).`);
+          msg(passed ? `Selesai dengan ${s.totalMistakes} kesalahan — lulus!` : `Selesai dengan ${s.totalMistakes} kesalahan. Coba lagi (maks 3).`);
           drawChips(); info();
           if (passedN() >= need) skillPassed(un.id, "writing", 1, 1);
         }
@@ -372,7 +372,7 @@ App.views.unit = (function () {
     drawChips();
     info();
     msg("Memuat modul penulisan…");
-    loadHW().then(load).catch(() => msg("⚠️ Modul penulisan butuh koneksi internet (Hanzi Writer dari CDN). Sambungkan internet lalu buka tab ini lagi."));
+    loadHW().then(load).catch(() => msg("Modul penulisan butuh koneksi internet (Hanzi Writer dari CDN). Sambungkan internet lalu buka tab ini lagi."));
   }
 
   return { render, formulaHTML };

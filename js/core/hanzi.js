@@ -47,14 +47,14 @@ App.hanzi = (function () {
       const x = info(cs[0]); if (!x) return "";
       const st = SRC(cs[0]);
       const { layout, parts } = idsParts(st ? st[0] : "");
-      return `<span class="hz-formula">🧬 <span class="zh">${cs[0]}</span>${layout && parts.length > 1 ? ` = <span class="zh">${parts.map(u.esc).join(" + ")}</span>` : ""} <span class="muted">· ${u.esc(x[1])}</span></span>`;
+      return `<span class="hz-formula"><span class="zh">${cs[0]}</span>${layout && parts.length > 1 ? ` = <span class="zh">${parts.map(u.esc).join(" + ")}</span>` : ""} <span class="muted">· ${u.esc(x[1])}</span></span>`;
     }
     const parts = cs.map((c) => { const x = info(c); return `<span class="hzf-p"><span class="zh">${c}</span> <span class="muted">${u.esc(x ? short(x[1]) : "")}</span></span>`; });
-    return `<span class="hz-formula">🧬 ${parts.join(` <b class="hzf-op">+</b> `)} <b class="hzf-op">→</b> ${u.esc(w ? short(w.mean) : "")}</span>`;
+    return `<span class="hz-formula">${parts.join(` <b class="hzf-op">+</b> `)} <b class="hzf-op">→</b> ${u.esc(w ? short(w.mean) : "")}</span>`;
   }
   function cedLine(hz) {
     const e = CED(hz); if (!e) return "";
-    return `<div class="src-line">📖 CC-CEDICT: <i>${u.esc(e[1])}</i> <span class="faint">[${u.esc(e[0])}]</span></div>`;
+    return `<div class="src-line">CC-CEDICT: <i>${u.esc(e[1])}</i> <span class="faint">[${u.esc(e[0])}]</span></div>`;
   }
 
   /* ---------- kartu bedah per karakter (semua bagian bersumber) ---------- */
@@ -71,12 +71,12 @@ App.hanzi = (function () {
       return `<div class="hz-card ${compact ? "compact" : ""}">
         <div class="hz-head"><span class="hz-big zh t${tone}">${c}</span>
           <div><div><b>${u.esc(py)}</b> · ${u.esc(x[1])}</div>
-            ${st ? `<div class="src-line">📖 Unihan: <i>${u.esc(st[6])}</i></div>` : ""}</div></div>
+            ${st ? `<div class="src-line">Unihan: <i>${u.esc(st[6])}</i></div>` : ""}</div></div>
         ${st ? `<div class="hz-row"><span class="hz-k">Struktur</span> ${structLine(c)}</div>
           <div class="hz-row"><span class="hz-k">Jenis</span> ${st[1] ? typeBadge(st[1]) : `<span class="muted">tidak ada data di sumber</span>`}
             ${sem || pho ? ` <span class="small">${sem ? `makna dari <span class="zh">${u.esc(sem)}</span>` : ""}${sem && pho ? " · " : ""}${pho ? `bunyi dari <span class="zh">${u.esc(pho)}</span>` : ""}</span>` : ""}</div>
           ${st[2] ? `<div class="hz-row"><span class="hz-k">Petunjuk</span> <span>“${u.esc(st[2])}”${st[3] && st[3] !== st[2] ? `<br><span class="muted">→ ${u.esc(st[3])}</span>` : ""}</span></div>` : ""}` : ""}
-        ${!compact ? `<div class="hz-src">📚 Sumber: Make Me a Hanzi (dari Unihan & CJKlib) · cek juga: <a href="https://hanzicraft.com/character/${encodeURIComponent(c)}" target="_blank" rel="noopener">HanziCraft</a> · <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(c)}#Chinese" target="_blank" rel="noopener">Wiktionary</a> · <a href="https://www.zdic.net/hans/${encodeURIComponent(c)}" target="_blank" rel="noopener">汉典 zdic</a> · <a href="https://ctext.org/dictionary.pl?if=en&char=${encodeURIComponent(c)}" target="_blank" rel="noopener">說文解字 (ctext)</a></div>` : ""}
+        ${!compact ? `<div class="hz-src">Sumber: Make Me a Hanzi (dari Unihan & CJKlib) · cek juga: <a href="https://hanzicraft.com/character/${encodeURIComponent(c)}" target="_blank" rel="noopener">HanziCraft</a> · <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(c)}#Chinese" target="_blank" rel="noopener">Wiktionary</a> · <a href="https://www.zdic.net/hans/${encodeURIComponent(c)}" target="_blank" rel="noopener">汉典 zdic</a> · <a href="https://ctext.org/dictionary.pl?if=en&char=${encodeURIComponent(c)}" target="_blank" rel="noopener">說文解字 (ctext)</a></div>` : ""}
         ${fam.length ? `<div class="hz-fam"><span class="small faint">Kata HSK 1 lain dengan ${c} (${fam.length}):</span> ${fam.slice(0, compact ? 5 : 12).map((w) => {
           const s2 = App.store.wordStatus(w.hz);
           return `<button class="fam-w ${s2}" data-say="${w.hz}" title="${u.esc(w.py)} · ${u.esc(w.mean)}"><span class="zh">${w.hz}</span><small>${u.esc(short(w.mean))}</small></button>`;
@@ -126,7 +126,7 @@ App.hanzi = (function () {
       const [c, lbl] = CLS[x.pos]; used.add(x.pos);
       return `<span class="st-tok c-${c}" title="${u.esc(lbl)}"><span class="st-lbl">${u.esc(lbl)}</span><span class="zh">${u.esc(x.t)}</span><span class="st-py">${u.esc(x.py)}</span><span class="st-mean">${u.esc(x.mean)}</span></span>`;
     }).join("");
-    return `<div class="st-sent">${say ? `<button class="icon-btn sm" data-say="${u.esc(full)}" title="Dengar">🔊</button>` : ""}<div class="st-body"><div class="st-row">${html}</div>
+    return `<div class="st-sent">${say ? `<button class="icon-btn sm" data-say="${u.esc(full)}" title="Dengar" aria-label="Dengarkan">${u.ic("sound")}</button>` : ""}<div class="st-body"><div class="st-row">${html}</div>
       ${py || id ? `<div class="st-trans">${py ? `<span class="muted">${u.esc(py)}</span>` : ""}${id ? ` <span class="idb">ID</span> ${u.esc(id)}` : ""}</div>` : ""}</div></div>`;
   }
   function wordsIn(list) {
@@ -278,7 +278,7 @@ App.hanzi = (function () {
   }
   function newBox(words, sig) {
     const POS = (p) => CLS[p] ? CLS[p][1] : "";
-    return `<div class="nw-box" data-sig="${u.esc(sig)}"><div class="nw-h">🆕 Kata baru di bagian ini <span class="small faint">— belum kamu pelajari, cukup kenali dulu artinya. Pinyin & arti: daftar kata aplikasi ini (terjemahan AI, belum dicek kamus).</span></div>
+    return `<div class="nw-box" data-sig="${u.esc(sig)}"><div class="nw-h">Kata baru di bagian ini <span class="small faint">— belum kamu pelajari, cukup kenali dulu artinya. Pinyin & arti: daftar kata aplikasi ini (terjemahan AI, belum dicek kamus).</span></div>
       ${words.map((hz) => {
         const e = lookup(hz), m = D().missionOfWord[hz];
         const where = m ? `Dipelajari lengkap di <a href="#/misi/${m.id}/kosakata">${m.icon} Misi ${m.no}: ${u.esc(m.title)}</a>`
@@ -287,31 +287,36 @@ App.hanzi = (function () {
         const tone = e.py ? u.toneOf(e.py.split(" ")[0]) : 5;
         return `<div class="nw-item"><button class="nw-hz zh t${tone}" data-say="${u.esc(hz)}" title="Dengar">${u.esc(hz)}</button>
           <div class="nw-txt"><div><b>${u.esc(e.py)}</b> · ${u.esc(e.mean)} ${POS(e.pos) ? `<span class="tag-pos">${u.esc(POS(e.pos))}</span>` : ""}</div>
-            ${e.note && e.kind !== "extraName" ? `<div class="small">💡 ${u.esc(e.note)}</div>` : ""}
+            ${e.note && e.kind !== "extraName" ? `<div class="small">${u.esc(e.note)}</div>` : ""}
             ${cedLine(hz)}
             ${[...hz].every((c) => info(c)) ? `<div class="small">${formula(hz)}</div>` : ""}
             <div class="small faint">${where}</div></div>
-          ${[...hz].every((c) => info(c)) ? `<button class="stroke-btn" data-stroke="${u.esc(hz)}" title="Goresan & bedah hanzi">✍️</button>` : ""}</div>`;
+          ${[...hz].every((c) => info(c)) ? `<button class="stroke-btn" data-stroke="${u.esc(hz)}" title="Goresan & bedah hanzi" aria-label="Urutan goresan">${u.ic("pen")}</button>` : ""}</div>`;
       }).join("")}</div>`;
   }
   /* amati #view: setiap kali isi berubah (ganti langkah, soal kuis berikutnya) → pindai ulang */
-  let pend = new Set(), raf = 0;
+  let pend = new Set(), raf = 0, obs = null;
   function flush() {
     raf = 0; const scopes = new Set();
     pend.forEach((el) => { const s = el.closest("[data-nw-mis]"); if (s) scopes.add(s); else u.$$("[data-nw-mis]", el).forEach((x) => scopes.add(x)); });
     pend.clear();
     scopes.forEach((s) => { if (s.isConnected) { try { processScope(s); } catch (e) { console.warn("kata baru:", e); } } });
+    // Buang catatan mutasi yang dibuat processScope sendiri: tanpa ini, setiap penandaan
+    // memicu pemindaian ulang dan bisa berputar tanpa henti bila markup penanda berubah.
+    if (obs) obs.takeRecords();
+  }
+  function onMutations(ms) {
+    for (const m of ms) for (const n of m.addedNodes) {
+      const el = n.nodeType === 1 ? n : n.parentElement;
+      if (!el || el.closest(".nw,.nw-box,.nw-b")) continue;
+      pend.add(el);
+    }
+    if (pend.size && !raf) raf = setTimeout(flush, 0);
   }
   function watch() {
-    const root = document.getElementById("view"); if (!root) return;
-    new MutationObserver((ms) => {
-      for (const m of ms) for (const n of m.addedNodes) {
-        const el = n.nodeType === 1 ? n : n.parentElement;
-        if (!el || el.closest(".nw,.nw-box,.nw-b")) continue;
-        pend.add(el);
-      }
-      if (pend.size && !raf) raf = setTimeout(flush, 0);
-    }).observe(root, { childList: true, subtree: true });
+    const root = document.getElementById("view"); if (!root || obs) return;
+    obs = new MutationObserver(onMutations);
+    obs.observe(root, { childList: true, subtree: true });
     pend.add(root); flush();   // pindai yang sudah tampil
   }
   if (document.getElementById("view")) watch(); else document.addEventListener("DOMContentLoaded", watch);
