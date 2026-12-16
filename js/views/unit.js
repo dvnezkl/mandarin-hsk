@@ -162,8 +162,8 @@ App.views.unit = (function () {
         Baca setiap pola seperti rumus. Legenda: <span class="fx subj" style="padding:1px 6px">Subjek</span> <span class="fx verb" style="padding:1px 6px">Kata kerja</span> <span class="fx obj" style="padding:1px 6px">Objek/benda</span> <span class="fx adj" style="padding:1px 6px">Kata sifat</span> <span class="fx time" style="padding:1px 6px">Waktu</span> <span class="fx place" style="padding:1px 6px">Tempat/orang</span> <span class="fx key" style="padding:1px 6px">kata kunci</span></div>
       <div class="row" style="margin-bottom:14px"><button class="btn primary" id="gTest">📝 Uji Grammar (${un.grammar.length * 3} soal)</button>
         ${st.attempts ? `<span class="pill ${st.done ? "good" : "warn"}">Skor terbaik ${Math.round(st.best * 100)}%</span>` : ""}</div>
-      <div id="gArea">${un.grammar.map((g, gi) => `
-        <div class="card gp">
+      <div id="gArea" data-nw-mis="${(App.data.missionsOfUnit[un.id] || []).slice(-1)[0]?.id || ""}">${un.grammar.map((g, gi) => `
+        <div class="card gp" data-nw-box>
           <div class="gp-head"><span class="pill accent">G${gi + 1}</span><h3>${u.esc(g.title)}</h3></div>
           <div class="formula">${formulaHTML(g.formula)}</div>
           <p>${u.esc(g.explain)}</p>

@@ -108,7 +108,7 @@ App.views.progres = (function () {
         return `<h3 class="tr-unit">${un.icon} Unit ${un.no} · ${u.esc(un.title)}</h3>` + rows.map((g) => {
           const m = D.missionOfGrammar[g.id], qa = HSK.grammarQA[g.id], ex = g.examples[0];
           const apps = H.applications(g.id), appsDone = apps.filter((x) => doneSet.has(x.m.id));
-          return `<div class="tr-row g">
+          return `<div class="tr-row g" ${m ? `data-nw-mis="${m.id}" data-nw-box` : ""}>
             <div class="tr-main"><b>${u.esc(g.title)}</b>
               <div class="formula sm" style="margin:6px 0">${F(g.formula)}</div>
               <div class="small muted">${u.esc(g.explain)}</div>

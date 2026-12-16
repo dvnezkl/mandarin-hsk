@@ -125,16 +125,26 @@ App.data = (function () {
     m.sentences = m.tasks.filter((t) => t[0] === "build").map((t) => ({ zh: t[2].replace(/\s+/g, ""), py: t[3], id: t[4] }));
   }
   /* contoh pemakaian kata dalam kalimat: [hanzi, pinyin, arti] */
+  /* Pilih kalimat yang paling sedikit memakai kata yang belum dipelajari
+     (dihitung pada misi kata itu), baru kemudian yang paling awal. */
+  const exCache = {};
   function exampleFor(hz) {
-    const m = missionOfWord[hz];
-    const hit = (zh) => zh.includes(hz);
-    if (m) { const s = m.sentences.find((x) => hit(x.zh)); if (s) return [s.zh, s.py, s.id]; }
-    for (const mm of missions) { const s = mm.sentences.find((x) => hit(x.zh)); if (s) return [s.zh, s.py, s.id]; }
-    for (const u of units) {
-      for (const g of u.grammar) for (const ex of g.examples) { const zh = ex[0].replace(/\s+/g, ""); if (hit(zh)) return [zh, ex[1], ex[2]]; }
-      for (const l of u.dialogue.lines) if (hit(l[1])) return [l[1], l[2], l[3]];
+    if (hz in exCache) return exCache[hz];
+    const m = missionOfWord[hz], c = [];
+    if (m) m.sentences.forEach((s) => { if (s.zh.includes(hz)) c.push([s.zh, s.py, s.id, 0]); });
+    missions.forEach((mm, i) => mm.sentences.forEach((s) => { if (s.zh.includes(hz)) c.push([s.zh, s.py, s.id, 1 + i]); }));
+    units.forEach((un) => {
+      un.grammar.forEach((g) => g.examples.forEach((ex) => { const zh = ex[0].replace(/\s+/g, ""); if (zh.includes(hz)) c.push([zh, ex[1], ex[2], 100]); }));
+      un.dialogue.lines.forEach((l) => { if (l[1].includes(hz)) c.push([l[1], l[2], l[3], 200]); });
+    });
+    if (!c.length) return (exCache[hz] = null);
+    const H = window.App && App.hanzi;
+    if (H && H.segment && m) {
+      const known = H.knownAt(m.id);
+      c.forEach((x) => x.push(H.segment(x[0]).filter((s) => s.han && !known.has(s.t)).length));
+      c.sort((a, b) => a[4] - b[4] || a[3] - b[3]);
     }
-    return null;
+    return (exCache[hz] = [c[0][0], c[0][1], c[0][2]]);
   }
   return { units, words, wordMap, unitById, unitChars, grammarCount, charCount, wordsWithChar,
     grammarById, grammarUnit, missions, missionById, missionOfWord, missionOfGrammar, missionsOfUnit, exampleFor };

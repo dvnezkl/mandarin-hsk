@@ -50,7 +50,8 @@ App.hanzi = (function () {
       return `<div class="hz-card ${compact ? "compact" : ""}">
         <div class="hz-head"><span class="hz-big zh t${tone}">${c}</span>
           <div><div><b>${u.esc(py)}</b> · ${u.esc(x[1])}</div><div class="hz-comp">${typeBadge(x[3])} <span class="zh">${u.esc(x[2])}</span></div></div></div>
-        <div class="hz-story">${u.esc(x[4])}</div>
+        <div class="hz-story"><span class="unv" title="Belum dicocokkan dengan sumber tertulis">⚠️ belum diverifikasi</span> ${u.esc(x[4])}</div>
+        ${!compact ? `<div class="hz-src">📚 Cek sendiri: <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(c)}#Chinese" target="_blank" rel="noopener">Wiktionary (asal glyph)</a> · <a href="https://www.zdic.net/hans/${encodeURIComponent(c)}" target="_blank" rel="noopener">汉典 zdic (字源)</a> · <a href="https://ctext.org/dictionary.pl?if=en&char=${encodeURIComponent(c)}" target="_blank" rel="noopener">說文解字 (ctext)</a></div>` : ""}
         ${fam.length ? `<div class="hz-fam"><span class="small faint">Keluarga kata (${fam.length}):</span> ${fam.slice(0, compact ? 5 : 12).map((w) => {
           const st = App.store.wordStatus(w.hz);
           return `<button class="fam-w ${st}" data-say="${w.hz}" title="${u.esc(w.py)} · ${u.esc(w.mean)}"><span class="zh">${w.hz}</span><small>${u.esc(short(w.mean))}</small></button>`;
@@ -58,7 +59,7 @@ App.hanzi = (function () {
       </div>`;
     }).join("");
     return `<div class="hz-break">${cs.length > 1 ? `<div class="hz-sum">${formula(hz)}</div>` : ""}${cards}
-      ${!compact ? `<p class="small faint" style="margin:6px 0 0">Cerita = asal-usul bila jelas; bila diperdebatkan, ditulis sebagai “pengingat”. Kata di “keluarga” berwarna hijau = sudah kamu pelajari.</p>` : ""}</div>`;
+      ${!compact ? `<p class="small faint" style="margin:6px 0 0">⚠️ Komponen, jenis, dan cerita di panel ini ditulis oleh AI dari pengetahuan umum, <b>belum dicocokkan dengan buku atau kamus</b>. Anggap sebagai alat bantu ingat, bukan fakta sejarah, sampai diverifikasi lewat tautan sumber di tiap karakter. Hijau di “keluarga kata” = sudah kamu pelajari.</p>` : ""}</div>`;
   }
 
   /* ---------- struktur kalimat ---------- */
@@ -150,5 +151,139 @@ App.hanzi = (function () {
   /* penerapan pola: kalimat misi yang memakai pola ini (urut misi) */
   function applications(gid) { return sentencePool().filter((s) => applies(gid, s.zh)); }
 
-  return { info, formula, breakdown, structure, tokens, wordsIn, applies, applications, typeBadge, CLS };
+
+  /* =========================================================
+     🆕 KATA BARU — penanda otomatis
+     Setiap elemen dengan data-nw-mis="mXX" dipindai: kata Mandarin yang
+     BELUM dipelajari sampai misi itu ditandai BARU + pinyin + arti, lalu
+     dijelaskan di kotak "Kata baru" (di elemen data-nw-box terdekat).
+     ========================================================= */
+  let dict = null, maxL = 1;
+  function buildDict() {
+    dict = new Map();
+    for (const w of D().words) dict.set(w.hz, { hz: w.hz, py: w.py, mean: w.mean, pos: w.pos, kind: "hsk" });
+    for (const [k, v] of Object.entries(HSK.names || {})) dict.set(k, { hz: k, py: HSK.namePy?.[k] || "", mean: v, pos: "name", kind: "name" });
+    for (const [k, v] of Object.entries(HSK.extraWords || {})) if (!dict.has(k)) dict.set(k, { hz: k, py: v[0], mean: v[1], note: v[2], kind: v[2] === "nama" ? "extraName" : "extra" });
+    maxL = Math.max(...[...dict.keys()].map((k) => k.length));
+  }
+  function lookup(seg) {
+    if (!dict) buildDict();
+    if (dict.has(seg)) return dict.get(seg);
+    const x = info(seg);
+    return { hz: seg, py: x ? x[0] : "", mean: x ? short(x[1]) : "", kind: "char" };
+  }
+  /* potong teks Mandarin menjadi kata (cocok terpanjang) */
+  function segment(text) {
+    if (!dict) buildDict();
+    const out = [];
+    for (const part of text.split(/([\u3400-\u9fff]+)/)) {
+      if (!part) continue;
+      if (!isHan(part[0])) { out.push({ t: part }); continue; }
+      let i = 0;
+      while (i < part.length) {
+        let L = Math.min(maxL, part.length - i);
+        while (L > 1 && !dict.has(part.substr(i, L))) L--;
+        out.push({ t: part.substr(i, L), han: true }); i += L;
+      }
+    }
+    return out;
+  }
+  function pinyinOf(text) {
+    return segment(text).map((s) => s.han ? lookup(s.t).py : s.t.replace(/\s+/g, "")).join(" ").replace(/\s+([，。！？、,.!?])/g, "$1").replace(/\s+/g, " ").trim();
+  }
+  const knownCache = {};
+  function knownAt(mid) {
+    if (knownCache[mid]) return knownCache[mid];
+    const ms = D().missions, idx = ms.findIndex((m) => m.id === mid);
+    const set = new Set(Object.keys(HSK.names || {}));
+    ms.slice(0, idx < 0 ? ms.length : idx + 1).forEach((m) => m.words.forEach((w) => set.add(w)));
+    return (knownCache[mid] = set);
+  }
+  const isNew = (seg, known) => !known.has(seg) && !(NUM.test(seg) && [...seg].every((c) => known.has(c)));
+
+  const SKIP = ".nw,.nw-box,.nw-b,.st-tok,.tok,.word,.fam-w,.tool-chip,.stroke-btn,.hz-break,.flash-card>.hz,.tool-f,.mis-chip,script,style,textarea,input";
+  const COMPACT = ".fx,.btn,.mis-sent .zh,.ex-line .zh";
+  function glossTag(e, compact) {
+    const g = `${e.py ? e.py + " · " : ""}${short(e.mean)}`;
+    return `<span class="nw" data-nw="${u.esc(e.hz)}" title="KATA BARU · ${u.esc(g)}">${u.esc(e.hz)}${compact ? "" : `<span class="nw-g">${u.esc(g)}</span>`}<sup class="nw-b">BARU</sup></span>`;
+  }
+  function processScope(scope) {
+    const known = knownAt(scope.dataset.nwMis);
+    /* 1) teks biasa */
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+      acceptNode: (n) => /[\u3400-\u9fff]/.test(n.nodeValue) && !n.parentElement.closest(SKIP) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT
+    });
+    const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+    for (const n of nodes) {
+      const segs = segment(n.nodeValue);
+      if (!segs.some((s) => s.han && isNew(s.t, known))) continue;
+      const compact = !!n.parentElement.closest(COMPACT);
+      const span = document.createElement("span");
+      span.innerHTML = segs.map((s) => s.han && isNew(s.t, known) ? glossTag(lookup(s.t), compact) : u.esc(s.t)).join("");
+      n.replaceWith(...span.childNodes);
+    }
+    /* 2) kepingan struktur kalimat */
+    u.$$(".st-tok:not([data-nwd])", scope).forEach((el) => {
+      el.dataset.nwd = "1";
+      const hz = el.querySelector(".zh")?.textContent || "";
+      if (!hz || !isNew(hz, known)) return;
+      /* kepingan gabungan (mis. 哪国): cukup tandai bagian yang benar-benar baru */
+      const parts = dict.has(hz) ? [hz] : segment(hz).filter((x) => x.han && isNew(x.t, known)).map((x) => x.t);
+      if (!parts.length) return;
+      el.classList.add("nw-tok"); el.dataset.nw = parts[0];
+      parts.slice(1).forEach((p) => el.insertAdjacentHTML("beforeend", `<i hidden data-nw="${u.esc(p)}"></i>`));
+      el.insertAdjacentHTML("beforeend", `<b class="nw-b">BARU</b>`);
+    });
+    /* 3) kotak penjelasan */
+    const boxes = new Set([scope, ...u.$$("[data-nw-box]", scope)].filter((b) => b === scope ? scope.hasAttribute("data-nw-box") : true));
+    boxes.forEach((box) => {
+      const words = [...new Set(u.$$("[data-nw]", box).filter((x) => x.closest("[data-nw-box]") === box && !x.closest(".nw-box")).map((x) => x.dataset.nw))];
+      const sig = words.join("|");
+      let el = [...box.children].find((c) => c.classList.contains("nw-box"));
+      if ((el ? el.dataset.sig : "") === sig) return;
+      if (el) el.remove();
+      if (!words.length) return;
+      box.insertAdjacentHTML("beforeend", newBox(words, sig));
+    });
+  }
+  function newBox(words, sig) {
+    const POS = (p) => CLS[p] ? CLS[p][1] : "";
+    return `<div class="nw-box" data-sig="${u.esc(sig)}"><div class="nw-h">🆕 Kata baru di bagian ini <span class="small faint">— belum kamu pelajari, cukup kenali dulu artinya. Pinyin & arti: daftar kata aplikasi ini (terjemahan AI, belum dicek kamus).</span></div>
+      ${words.map((hz) => {
+        const e = lookup(hz), m = D().missionOfWord[hz];
+        const where = m ? `Dipelajari lengkap di <a href="#/misi/${m.id}/kosakata">${m.icon} Misi ${m.no}: ${u.esc(m.title)}</a>`
+          : e.kind === "char" ? `Satu karakter (bukan kata sendiri di HSK 1)${D().words.some((w) => w.hz.includes(hz) && w.hz !== hz) ? ` — ada di kata ${D().words.filter((w) => w.hz.includes(hz) && w.hz !== hz).slice(0, 3).map((w) => `<span class="zh">${w.hz}</span>`).join(", ")}` : ""}`
+          : e.kind === "extraName" ? "Nama — tidak perlu dihafal" : "Di luar HSK 1 — cukup dikenali";
+        const tone = e.py ? u.toneOf(e.py.split(" ")[0]) : 5;
+        return `<div class="nw-item"><button class="nw-hz zh t${tone}" data-say="${u.esc(hz)}" title="Dengar">${u.esc(hz)}</button>
+          <div class="nw-txt"><div><b>${u.esc(e.py)}</b> · ${u.esc(e.mean)} ${POS(e.pos) ? `<span class="tag-pos">${u.esc(POS(e.pos))}</span>` : ""}</div>
+            ${e.note && e.kind !== "extraName" ? `<div class="small">💡 ${u.esc(e.note)}</div>` : ""}
+            ${[...hz].every((c) => info(c)) ? `<div class="small">${formula(hz)}</div>` : ""}
+            <div class="small faint">${where}</div></div>
+          ${[...hz].every((c) => info(c)) ? `<button class="stroke-btn" data-stroke="${u.esc(hz)}" title="Goresan & bedah hanzi">✍️</button>` : ""}</div>`;
+      }).join("")}</div>`;
+  }
+  /* amati #view: setiap kali isi berubah (ganti langkah, soal kuis berikutnya) → pindai ulang */
+  let pend = new Set(), raf = 0;
+  function flush() {
+    raf = 0; const scopes = new Set();
+    pend.forEach((el) => { const s = el.closest("[data-nw-mis]"); if (s) scopes.add(s); else u.$$("[data-nw-mis]", el).forEach((x) => scopes.add(x)); });
+    pend.clear();
+    scopes.forEach((s) => { if (s.isConnected) { try { processScope(s); } catch (e) { console.warn("kata baru:", e); } } });
+  }
+  function watch() {
+    const root = document.getElementById("view"); if (!root) return;
+    new MutationObserver((ms) => {
+      for (const m of ms) for (const n of m.addedNodes) {
+        const el = n.nodeType === 1 ? n : n.parentElement;
+        if (!el || el.closest(".nw,.nw-box,.nw-b")) continue;
+        pend.add(el);
+      }
+      if (pend.size && !raf) raf = setTimeout(flush, 0);
+    }).observe(root, { childList: true, subtree: true });
+    pend.add(root); flush();   // pindai yang sudah tampil
+  }
+  if (document.getElementById("view")) watch(); else document.addEventListener("DOMContentLoaded", watch);
+
+  return { info, formula, breakdown, structure, tokens, wordsIn, applies, applications, typeBadge, CLS, segment, pinyinOf, knownAt, lookup };
 })();

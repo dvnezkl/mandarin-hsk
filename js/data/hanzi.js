@@ -414,3 +414,28 @@ HSK.wordLogic = {
   "工作": "kerja + membuat → bekerja",
   "不要": "tidak + mau → jangan"
 };
+
+/* Kata di luar daftar HSK 1 yang muncul di contoh/penjelasan.
+   Ditampilkan sebagai 🆕 KATA BARU dengan catatan "di luar HSK 1, cukup dikenali". */
+HSK.extraWords = {
+  "大卫": ["Dàwèi", "David (nama orang)", "nama"],
+  "安娜": ["Ānnà", "Anna (nama orang)", "nama"],
+  "小明": ["Xiǎomíng", "Xiaoming (nama orang)", "nama"],
+  "上海": ["Shànghǎi", "Shanghai (kota)", "nama"],
+  "客气": ["kèqi", "sungkan; terlalu sopan", "Bagian dari 不客气 (jangan sungkan = sama-sama)"],
+  "班": ["bān", "kelas (kelompok murid)", ""],
+  "每天": ["měitiān", "setiap hari", "每 = setiap + 天 = hari"],
+  "每": ["měi", "setiap", ""],
+  "遍": ["biàn", "kali (dari awal sampai akhir)", "再说一遍 = katakan sekali lagi"],
+  "走": ["zǒu", "berjalan; pergi", "我们走吧 = ayo pergi"],
+  "斤": ["jīn", "jin (½ kg, satuan berat pasar)", ""],
+  "离合词": ["líhécí", "kata kerja “pisah-gabung” (istilah tata bahasa)", "离 = pisah + 合 = gabung + 词 = kata"],
+  "图书馆": ["túshūguǎn", "perpustakaan", "图 = gambar + 书 = buku + 馆 = gedung"],
+  "等": ["děng", "menunggu", "等一下 = tunggu sebentar"],
+  "机场": ["jīchǎng", "bandara", "机 = (pesawat) mesin + 场 = lapangan"],
+  "但是": ["dànshì", "tetapi", ""],
+  "身体": ["shēntǐ", "badan; kesehatan", "你身体怎么样? = bagaimana kesehatanmu?"],
+  "舒服": ["shūfu", "nyaman; enak badan", "不舒服 = tidak enak badan"],
+  "杯": ["bēi", "gelas (kata satuan minuman)", "Dari 杯子 (gelas): 一杯茶 = segelas teh"]
+};
+

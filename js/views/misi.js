@@ -69,7 +69,7 @@ App.views.misi = (function () {
     const prev = ms[idx - 1], next = ms[idx + 1], st = S.missionState(m.id);
     const unitMs = D().missionsOfUnit[m.unit];
 
-    el.innerHTML = `
+    el.innerHTML = `<div data-nw-mis="${m.id}">
       <div class="crumb"><a href="#/misi">Misi</a> › HSK 1 · <a href="#/unit/${un.id}">Unit ${un.no}: ${u.esc(un.title)}</a> › bagian ${unitMs.indexOf(m) + 1}/${unitMs.length}</div>
       <div class="page-head">
         <div><h1>${m.icon} Misi ${m.no}: ${u.esc(m.title)} ${st && st.done ? '<span class="pill good">✓ selesai</span>' : ""}</h1><p>🎯 ${u.esc(m.can)}</p></div>
@@ -77,7 +77,7 @@ App.views.misi = (function () {
       </div>
       <div class="stepper">${STEPS.map((s, i) => `<button class="st-step ${i === step ? "active" : ""} ${i < step || (st && st.done && i <= 3) ? "past" : ""}" data-s="${s[0]}">
         <span class="st-dot">${i + 1}</span><span>${s[1]} ${s[2]}</span></button>`).join("")}</div>
-      <div id="misBody"></div>`;
+      <div id="misBody" data-nw-box></div></div>`;
     u.$$(".st-step", el).forEach((b) => b.onclick = () => App.go(`#/misi/${m.id}/${b.dataset.s}`));
     const body = u.$("#misBody", el);
     const go = (i) => App.go(`#/misi/${m.id}/${STEPS[i][0]}`);
@@ -181,7 +181,7 @@ App.views.misi = (function () {
     const qaZh = qa ? qa.pairs.flatMap((p) => [p[0], p[3]]) : [];
     const words = H.wordsIn([...exZh, ...qaZh]);
     const apps = m ? m.tasks.filter((t) => t[0] === "build" && H.applies(g.id, t[2])) : [];
-    return `<div class="card gp">
+    return `<div class="card gp" data-nw-box>
       <div class="gp-head"><span class="pill accent">Pola ${gi + 1}</span><h3>${u.esc(g.title)}</h3><span class="spacer"></span>${statusPill(S.grammarStatus(g.id))}</div>
       <div class="formula">${App.views.unit.formulaHTML(g.formula)}</div>
       <p>${u.esc(g.explain)}</p>
@@ -200,7 +200,7 @@ App.views.misi = (function () {
         ${m ? `<div class="small faint" style="margin-top:4px">Bertanda warna = kata baru di misi ini.</div>` : ""}` : ""}
       ${apps.length ? `<h4 class="gp-sub">🏁 Pola ini kamu terapkan di tantangan misi ini</h4>${apps.map((t) => `<div class="small muted" style="margin-top:6px">🎬 ${u.esc(t[1])}</div>${H.structure(t[2], { py: t[3], id: t[4] })}`).join("")}` : ""}
       ${(g.mistakes || []).length ? `<h4 class="gp-sub">⚠️ Kesalahan umum</h4>` : ""}
-      ${(g.mistakes || []).map((x) => `<div class="mistake"><span class="x">✗</span><span class="zh">${u.esc(x[0])}</span><span class="v">✓</span><span class="zh">${u.esc(x[1])}</span><span class="why">💡 ${u.esc(x[2])}</span></div>`).join("")}
+      ${(g.mistakes || []).map((x) => `<div class="mistake"><span class="x">✗</span><span><span class="zh">${u.esc(x[0])}</span><small class="mk-py">${u.esc(H.pinyinOf(x[0]))}</small></span><span class="v">✓</span><span><span class="zh">${u.esc(x[1])}</span><small class="mk-py">${u.esc(H.pinyinOf(x[1]))}</small> <button class="icon-btn sm" data-say="${u.esc(x[1])}" title="Dengar">🔊</button></span><span class="why">💡 ${u.esc(x[2])}</span></div>`).join("")}
     </div>`;
   }
   function patterns(body, m, go) {

@@ -172,6 +172,23 @@ Lalu tambahkan `<script src="js/data/hsk2.js">` di `index.html`.
 
 ---
 
+## 📚 Sumber & status verifikasi (jujur)
+
+Tidak ada buku cetak yang dipakai. Isi aplikasi berasal dari sumber berikut:
+
+| Bagian | Asal | Status |
+|---|---|---|
+| Daftar 300 kata HSK 1, pinyin | [Chill Chinese: New HSK 1](https://chill-chinese.com/blog/new-hsk-1/), yang menyatakan mengikuti silabus resmi HSK 3.0 (Nov 2025) | Sumber sekunder (blog), belum dicocokkan dengan dokumen resmi |
+| Arti kata (Bahasa Indonesia) | Arti Inggris di halaman di atas berasal dari [CC-CEDICT](https://cc-cedict.org/) (CC BY-SA 4.0); diterjemahkan ke Indonesia oleh AI | Terjemahan AI, belum dicek kamus |
+| 55 poin grammar, rumus, penjelasan, kesalahan umum | Ditulis AI dari pengetahuan umum | **Belum diverifikasi** dengan daftar grammar resmi |
+| Bedah hanzi: komponen, jenis, cerita (248 karakter) | Ditulis AI dari pengetahuan umum | **Belum diverifikasi**; tiap karakter punya tautan cek ke Wiktionary, 汉典 zdic, dan 說文解字 (ctext) |
+| Rumus kata (学 + 生 → 学生) | Ditulis AI | Belum diverifikasi |
+| Misi, cerita, kalimat tantangan | Ditulis AI, divalidasi otomatis hanya untuk kata yang dipakai | Bukan materi resmi |
+| Urutan goresan | [Hanzi Writer](https://hanziwriter.org) (MIT), data dari [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) | Dataset terbuka |
+| Suara | TTS browser / Google Translate TTS | Suara mesin |
+
+Rujukan baku untuk verifikasi berikutnya: dokumen resmi silabus HSK 3.0 / 《国际中文教育中文水平等级标准》(GF 0025-2021), 《说文解字》(Xu Shen, ±100 M) dan kajian modern asal-usul karakter.
+
 ## 🔎 Sumber riset
 
 - [Chill Chinese: HSK 3.0 levels & word lists](https://chill-chinese.com/blog/new-hsk/) (daftar 300 kata HSK 1 baru; arti dari CC-CEDICT, lalu diterjemahkan ke Bahasa Indonesia)

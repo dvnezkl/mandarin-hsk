@@ -14,8 +14,8 @@
      ] }
    ========================================================= */
 /* Nama Mandarin-mu: Devin → 戴文 Dài Wén (bukan 德文 Déwén, yang berarti "bahasa Jerman") */
-HSK.namePy = { "戴文": "Dài Wén", "王小月": "Wáng Xiǎoyuè", "王": "Wáng", "印尼": "Yìnní", "北京": "Běijīng", "雅加达": "Yǎjiādá" };
-HSK.names = { "戴文": "Devin (namamu)", "王小月": "Wang Xiaoyue (nama)", "王": "Wang (marga)", "印尼": "Indonesia", "北京": "Beijing", "雅加达": "Jakarta" };
+HSK.namePy = { "戴文": "Dài Wén", "王小月": "Wáng Xiǎoyuè", "小月": "Xiǎoyuè", "王": "Wáng", "印尼": "Yìnní", "北京": "Běijīng", "雅加达": "Yǎjiādá" };
+HSK.names = { "戴文": "Devin (namamu)", "王小月": "Wang Xiaoyue (nama)", "小月": "Xiaoyue (nama depan)", "王": "Wang (marga)", "印尼": "Indonesia", "北京": "Beijing", "雅加达": "Jakarta" };
 
 HSK.missions = [
   /* ---------------- Unit 1 ---------------- */
