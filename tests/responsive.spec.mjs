@@ -1,4 +1,4 @@
-// Tes responsif: setiap rute di 7 ukuran layar (ponsel kecil s.d. desktop lebar, plus ponsel mendatar).
+// Tes responsif: setiap rute di 8 ukuran layar (ponsel kecil s.d. desktop lebar, plus ponsel mendatar).
 // Diperiksa: tidak ada guliran horizontal halaman, tidak ada elemen yang keluar layar,
 // target sentuh >= 24px (WCAG 2.2 AA 2.5.8), teks >= 11px, semua menu navigasi terjangkau,
 // panel menu "Lainnya" di ponsel memuat semua tujuan, dan pop-up goresan muat di layar.
@@ -10,6 +10,8 @@ import { ROUTES } from "./routes.mjs";
 
 export const VIEWPORTS = [
   { name: "ponsel-320", width: 320, height: 640, mobile: true },
+  // font sistem bisa lebih lebar di perangkat lain (Linux/Android): paksa font lebar agar luapan ketahuan di mana pun tes dijalankan
+  { name: "ponsel-320-font-lebar", width: 320, height: 640, mobile: true, wideFont: true },
   { name: "ponsel-360", width: 360, height: 780, mobile: true },
   { name: "ponsel-390", width: 390, height: 844, mobile: true },
   { name: "ponsel-mendatar", width: 740, height: 360, mobile: true },
@@ -75,6 +77,7 @@ test.describe("responsif", () => {
       for (const route of ALL) {
         await page.goto(`/#/${route}`);
         await page.locator("#view h1").first().waitFor();
+        if (vp.wideFont) await page.addStyleTag({ content: "body, button, input, select { font-family: Verdana, \"DejaVu Sans\", sans-serif !important; letter-spacing: 0.02em; }" });
         const r = await page.evaluate(inspect);
         const problems = { overflowX: r.overflowX, offscreen: r.offscreen.slice(0, 8), smallTargets: r.smallTargets.slice(0, 8), tinyText: r.tinyText.slice(0, 8), navUnreachable: r.navUnreachable,
           counts: { offscreen: r.offscreen.length, smallTargets: r.smallTargets.length, tinyText: r.tinyText.length } };
