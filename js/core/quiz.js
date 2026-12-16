@@ -27,7 +27,7 @@ App.quiz = (function () {
       cnt.textContent = `${i + 1} / ${items.length}`;
       bar.style.width = `${(i / items.length) * 100}%`;
       const it = items[i];
-      body.innerHTML = `<div class="quiz-prompt">${it.prompt}${it.say ? ` <div style="margin-top:8px"><button class="btn sm" data-say="${u.esc(it.say)}">🔊 Putar</button> <button class="btn sm" data-say="${u.esc(it.say)}" data-rate="0.55">🐢 Pelan</button></div>` : ""}</div>
+      body.innerHTML = `<div class="quiz-prompt">${it.prompt}${it.say ? ` <div style="margin-top:8px"><button class="btn sm" data-say="${u.esc(it.say)}">${u.ic("sound")} Putar</button> <button class="btn sm" data-say="${u.esc(it.say)}" data-rate="0.55">${u.ic("slow")} Pelan</button></div>` : ""}</div>
         <div class="q-area"></div><div class="q-fb"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary q-next" hidden>Lanjut →</button></div>`;
       if (it.say && it.autoplay !== false) setTimeout(() => App.audio.speak(it.say), 250);
       it.type === "order" ? renderOrder(it) : renderMCQ(it);
@@ -38,7 +38,7 @@ App.quiz = (function () {
       answered = true;
       if (ok) correct++; else wrong.push(it);
       const fb = u.$(".q-fb", body);
-      fb.innerHTML = `<div class="quiz-fb ${ok ? "ok" : "no"}">${ok ? "✅ Benar!" : "❌ Belum tepat."} ${it.explain ? `<span>${it.explain}</span>` : ""}</div>`;
+      fb.innerHTML = `<div class="quiz-fb ${ok ? "ok" : "no"}">${ok ? "Benar!" : "Belum tepat."} ${it.explain ? `<span>${it.explain}</span>` : ""}</div>`;
       const nb = u.$(".q-next", body); nb.hidden = false; nb.focus();
     }
 
@@ -85,7 +85,7 @@ App.quiz = (function () {
       cnt.textContent = "Selesai";
       body.innerHTML = `<div class="quiz-end">
         <div class="big-score" style="color:var(--${pass ? "good" : "warn"})">${Math.round(score * 100)}%</div>
-        <p>${correct} dari ${items.length} benar. ${pass ? (passText || "🎉 Lulus! Skill ini ditandai selesai.") : `Butuh ≥ ${Math.round(passMark * 100)}% untuk lulus. Coba lagi — pengulangan adalah kuncinya.`}</p>
+        <p>${correct} dari ${items.length} benar. ${pass ? (passText || "Lulus! Skill ini ditandai selesai.") : `Butuh ≥ ${Math.round(passMark * 100)}% untuk lulus. Coba lagi — pengulangan adalah kuncinya.`}</p>
         ${wrong.length ? `<details style="text-align:left;margin:10px 0"><summary class="muted">Lihat ${wrong.length} soal yang salah</summary><ul>${wrong.map((w) => `<li>${w.reviewText || w.prompt}</li>`).join("")}</ul></details>` : ""}
         <div class="row" style="justify-content:center"><button class="btn q-retry">↺ Ulangi</button></div></div>`;
       u.$(".q-retry", body).onclick = () => onRetry ? onRetry() : run(root, u.shuffle(items), { title, passMark, onFinish, onRetry, passText });
@@ -100,7 +100,7 @@ App.quiz = (function () {
       if (n >= 1 && n <= 9) { const b = u.$(`.opt[data-k="${n - 1}"]`, body); b && b.click(); }
       if (e.key === "Enter") { const nb = u.$(".q-next", body); if (nb && !nb.hidden) { e.preventDefault(); nb.click(); } }
     };
-    document.addEventListener("keydown", keyH);
+    document.addEventListener("keydown", keyH, { signal: App.viewSignal });
     next();
   }
 

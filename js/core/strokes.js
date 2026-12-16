@@ -15,7 +15,7 @@ App.strokes = (function () {
     if (loading) return loading;
     loading = new Promise((res, rej) => {
       const s = document.createElement("script");
-      s.src = "https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js";
+      s.src = "https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js";
       s.onload = res;
       s.onerror = () => { loading = null; rej(new Error("offline")); };
       document.head.appendChild(s);
@@ -81,18 +81,32 @@ App.strokes = (function () {
       el.querySelectorAll(".stroke-box").forEach((b) => b.addEventListener("click", (e) => { e.stopPropagation(); play(); }));
       if (opts.autoplay !== false) play(opts.slow);
     }).catch(() => {
-      el.innerHTML = `<p class="small faint">⚠️ Animasi guratan butuh internet (Hanzi Writer dari CDN).</p>`;
+      el.innerHTML = `<p class="small faint">${u.ic("alert")} Animasi guratan butuh internet (Hanzi Writer dari CDN).</p>`;
     });
     return { play, ready };
   }
 
   /* ---------- pop-up ---------- */
+  let returnFocus = null;
   function close() {
     const m = document.getElementById("strokeModal");
-    if (m) m.remove();
+    if (!m) return;
+    m.remove();
     document.removeEventListener("keydown", onKey);
+    if (returnFocus && returnFocus.isConnected) returnFocus.focus();
+    returnFocus = null;
   }
-  function onKey(e) { if (e.key === "Escape") close(); }
+  /* Esc menutup; Tab berputar di dalam dialog (fokus tidak lari ke halaman di belakangnya) */
+  function onKey(e) {
+    if (e.key === "Escape") return close();
+    if (e.key !== "Tab") return;
+    const m = document.querySelector("#strokeModal .modal");
+    const f = m ? [...m.querySelectorAll("button, a[href], [tabindex]:not([tabindex='-1'])")].filter((x) => x.offsetParent) : [];
+    if (!f.length) return;
+    const first = f[0], last = f[f.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  }
 
   function open(hz) {
     close();
@@ -101,20 +115,22 @@ App.strokes = (function () {
     const size = n <= 1 ? 220 : n === 2 ? 170 : n === 3 ? 130 : 105;
     const m = document.createElement("div");
     m.id = "strokeModal"; m.className = "modal-back";
-    m.innerHTML = `<div class="modal" role="dialog" aria-label="Animasi guratan ${u.esc(hz)}">
-        <button class="modal-x" aria-label="Tutup">✕</button>
-        <div class="small faint">✍️ URUTAN GORESAN · 🧬 BEDAH HANZI${w.unit ? ` · Unit ${App.data.unitById[w.unit]?.no ?? ""}` : ""}</div>
+    m.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="Urutan goresan ${u.esc(hz)}">
+        <button class="modal-x" aria-label="Tutup">${u.ic("x")}</button>
+        <div class="small faint">Urutan goresan dan bedah hanzi${w.unit ? `, Unit ${App.data.unitById[w.unit]?.no ?? ""}` : ""}</div>
         <div id="smRow"></div>
-        <div style="text-align:center">${w.py ? u.pyHTML(w.py) : ""} ${w.mean ? `<span class="muted">— ${u.esc(w.mean)}</span>` : ""}</div>
+        <div style="text-align:center">${w.py ? u.pyHTML(w.py) : ""} ${w.mean ? `<span class="muted">: ${u.esc(w.mean)}</span>` : ""}</div>
         <div class="row" style="justify-content:center">
-          <button class="btn sm" id="smPlay">▶ Ulangi</button>
-          <button class="btn sm" id="smSlow">🐢 Pelan</button>
-          <button class="btn sm" data-say="${u.esc(hz)}">🔊 Dengar</button>
+          <button class="btn sm" id="smPlay">${u.ic("replay")} Ulangi</button>
+          <button class="btn sm" id="smSlow">${u.ic("slow")} Pelan</button>
+          <button class="btn sm" data-say="${u.esc(hz)}">${u.ic("sound")} Dengar</button>
         </div>
-        <p class="small faint" style="text-align:center;margin:0">Warna = nada · klik kotak untuk mengulang · ikuti dengan jari di udara atau tulis di kertas</p>
-        ${App.hanzi ? `<div class="modal-sec"><h3 style="margin:0 0 8px">🧬 Bedah hanzi — dari sumber data</h3>${App.hanzi.breakdown(hz)}</div>` : ""}
+        <p class="small faint" style="text-align:center;margin:0">Warna menunjukkan nada. Klik kotak untuk mengulang, lalu tiru dengan jari di udara atau tulis di kertas.</p>
+        ${App.hanzi ? `<div class="modal-sec"><h3 style="margin:0 0 8px">Bedah hanzi (dari sumber data)</h3>${App.hanzi.breakdown(hz)}</div>` : ""}
       </div>`;
+    returnFocus = document.activeElement;
     document.body.appendChild(m);
+    m.querySelector(".modal-x").focus();
     const ctl = mount(m.querySelector("#smRow"), hz, w.py, { size, showCount: true });
     m.querySelector("#smPlay").onclick = () => ctl.play();
     m.querySelector("#smSlow").onclick = () => ctl.play(true);

@@ -17,16 +17,16 @@ App.views.review = {
     const maxF = Math.max(1, ...fut.map((f) => f[1]));
 
     el.innerHTML = `
-      <div class="page-head"><div><h1>🃏 Review Kartu (SRS)</h1>
+      <div class="page-head"><div><h1>Review Kartu (SRS)</h1>
         <p>Algoritma <b>spaced repetition</b> (SM-2): kartu yang mudah muncul makin jarang, yang sulit muncul lagi segera. Review setiap hari = memori jangka panjang.</p></div>
         <label class="small row"><input type="checkbox" id="rev" ${st.settings.reverseCards ? "checked" : ""}> Mode terbalik (arti → hanzi)</label></div>
       <div id="revArea"></div>
       <div class="grid g2" style="margin-top:16px">
-        <div class="card"><h3>📦 Distribusi kekuatan memori (${cards.length} kartu)</h3>
+        <div class="card"><h3>Distribusi kekuatan memori (${cards.length} kartu)</h3>
           ${buckets.map(([n], i) => `<div class="row" style="gap:8px;margin:6px 0"><span style="width:120px" class="small">${n}</span>
             <div style="flex:1;height:14px;background:var(--surface-2);border-radius:4px;overflow:hidden"><div style="height:100%;width:${(counts[i] / maxC) * 100}%;background:var(--h${i === 4 ? 4 : i === 0 ? 1 : Math.min(3, i + 1)});border-radius:0 4px 4px 0"></div></div>
             <span class="small muted" style="width:34px;text-align:right">${counts[i]}</span></div>`).join("")}</div>
-        <div class="card"><h3>📅 Beban review 7 hari ke depan</h3>
+        <div class="card"><h3>Beban review 7 hari ke depan</h3>
           <div style="display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:10px">${fut.map(([k, n], i) => `<div style="flex:1;text-align:center" title="${u.fmtDay(k, true)}: ${n} kartu">
             <div class="small muted">${n}</div><div style="height:${(n / maxF) * 80}px;min-height:2px;background:var(--s-vocab);border-radius:4px 4px 0 0"></div>
             <div class="small faint">${i === 0 ? "Hari ini" : u.HARI[u.parseDay(k).getDay()].slice(0, 3)}</div></div>`).join("")}</div></div>
@@ -36,14 +36,14 @@ App.views.review = {
     const area = u.$("#revArea", el);
     const due = u.shuffle(S.dueCards()).slice(0, 80);
     if (!cards.length) {
-      area.innerHTML = `<div class="card" style="text-align:center;padding:40px"><div style="font-size:3rem">🌱</div><h2>Belum ada kartu</h2>
-        <p class="muted">Kartu masuk SRS saat kamu mengerjakan langkah <b>🧰 Kosakata</b> sebuah misi.</p><a class="btn primary" href="${App.nextStep().href}">Mulai misi</a></div>`;
+      area.innerHTML = `<div class="card" style="text-align:center;padding:40px"><h2>Belum ada kartu</h2>
+        <p class="muted">Kartu masuk SRS saat kamu mengerjakan langkah <b>Kosakata</b> sebuah misi.</p><a class="btn primary" href="${App.nextStep().href}">Mulai misi</a></div>`;
       return;
     }
     if (!due.length) {
-      area.innerHTML = `<div class="card" style="text-align:center;padding:36px"><div style="font-size:3rem">🎉</div><h2>Semua kartu hari ini sudah direview!</h2>
+      area.innerHTML = `<div class="card" style="text-align:center;padding:36px"><h2>Semua kartu hari ini sudah direview!</h2>
         <p class="muted">${vs.learning} kata di SRS · ${vs.mastered} dikuasai. Kembali besok — atau latihan bebas (tidak mengubah jadwal).</p>
-        <div class="row" style="justify-content:center"><button class="btn" id="free">🔀 Latihan bebas 20 kartu</button><a class="btn primary" href="${App.nextStep().href}">Lanjut pelajaran</a></div></div>`;
+        <div class="row" style="justify-content:center"><button class="btn" id="free">Latihan bebas 20 kartu</button><a class="btn primary" href="${App.nextStep().href}">Lanjut pelajaran</a></div></div>`;
       u.$("#free", area).onclick = () => session(u.sample(Object.keys(st.srs), 20), true);
       return;
     }
@@ -55,7 +55,7 @@ App.views.review = {
       const reverse = st.settings.reverseCards;
       function show() {
         if (!queue.length) {
-          area.innerHTML = `<div class="card" style="text-align:center;padding:36px"><div style="font-size:3rem">✅</div><h2>Sesi selesai — ${total} kartu</h2>
+          area.innerHTML = `<div class="card" style="text-align:center;padding:36px"><div class="empty-ic">${u.ic("check")}</div><h2>Sesi selesai — ${total} kartu</h2>
             <p class="muted">Kerja bagus! ${free ? "" : "Jadwal review berikutnya sudah dihitung otomatis."}</p><a class="btn primary" href="#/">Kembali ke Hari Ini</a></div>`;
           App.refreshChrome(); return;
         }
@@ -105,7 +105,7 @@ App.views.review = {
         if (e.code === "Space") { e.preventDefault(); reveal(); }
         if (["1", "2", "3", "4"].includes(e.key)) gradeIt(+e.key - 1);
       };
-      document.addEventListener("keydown", keyH);
+      document.addEventListener("keydown", keyH, { signal: App.viewSignal });
       show();
     }
   }

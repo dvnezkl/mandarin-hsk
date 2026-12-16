@@ -13,79 +13,79 @@ App.views.lab = (function () {
   function render(el, params) {
     S.track("listening");
     const sec = [
-      ["tones", "🎵 Nada"], ["quiz", "🎯 Kuis Nada"], ["scope", "📈 Tone Scope"], ["initials", "🔤 Inisial"],
-      ["finals", "🔡 Final"], ["syllables", "🧮 Tabel"], ["sandhi", "🔁 Perubahan Nada"], ["hanzi", "🖌️ Dasar Hanzi"]
+      ["tones", "Nada"], ["quiz", "Kuis Nada"], ["scope", "Tone Scope"], ["initials", "Inisial"],
+      ["finals", "Final"], ["syllables", "Tabel"], ["sandhi", "Perubahan Nada"], ["hanzi", "Dasar Hanzi"]
     ];
     el.innerHTML = `
-      <div class="page-head"><div><h1>📘 Acuan Pinyin, Nada & Hanzi</h1>
+      <div class="page-head"><div><h1>Acuan Pinyin, Nada & Hanzi</h1>
         <p>Halaman <b>referensi</b> — buka kapan saja sebagai pengingat, tidak perlu “diselesaikan”. Satu suku kata = <b>inisial + final + nada</b>. Kuis Nada & Tone Scope bisa dipakai untuk pemanasan sebelum misi.</p></div></div>
       <div class="tabs" style="position:sticky;top:0;background:var(--bg);z-index:5">${sec.map(([a, n]) => `<button class="tab" data-a="${a}">${n}</button>`).join("")}</div>
 
       <section id="sec-tones" class="card">
-        <div class="card-title"><h2>🎵 Empat Nada + Nada Netral</h2>${doneBtn("p0-tones")}</div>
+        <div class="card-title"><h2>Empat Nada + Nada Netral</h2>${doneBtn("p0-tones")}</div>
         <div class="callout" style="margin-bottom:14px">Mandarin adalah bahasa <b>tonal</b>: tinggi-rendah suara mengubah arti. <span class="zh">妈 mā</span> (ibu) ≠ <span class="zh">马 mǎ</span> (kuda) ≠ <span class="zh">骂 mà</span> (memarahi). Anggap nada sebagai bagian dari ejaan, bukan hiasan.</div>
         <div class="tone-cards">${HSK.tones.map((t) => `<div class="tone-card">${C.toneContour(t.chao, { cls: t.color })}
           <div class="mk t${t.n}">${t.mark}</div><b class="small">${t.name}</b><p class="small muted" style="margin:4px 0 0">${t.tip}</p></div>`).join("")}</div>
         <p class="small faint" style="margin-top:8px">Grafik: sumbu-y = tinggi suara (skala Chao 1–5, 5 = tertinggi), sumbu-x = waktu.</p>
         <h3 style="margin-top:16px">Dengarkan & bandingkan: suku kata sama, nada beda</h3>
-        <div class="tbl-wrap"><table class="tbl">${HSK.toneSets.map((s) => `<tr><td><b>${s.base}</b></td>${s.chars.map((c, i) => `<td><button class="sound" data-say="${c}" style="width:100%">
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabel (bisa digulir)"><table class="tbl">${HSK.toneSets.map((s) => `<tr><td><b>${s.base}</b></td>${s.chars.map((c, i) => `<td><button class="sound" data-say="${c}" style="width:100%">
           <span><b class="t${i + 1}">${s.py[i]}</b><span class="zh">${c}</span></span><small>${s.mean[i]}</small></button></td>`).join("")}
-          <td><button class="btn sm" data-seq="${s.chars.join("")}">▶ 1-2-3-4</button></td></tr>`).join("")}</table></div>
+          <td><button class="btn sm" data-seq="${s.chars.join("")}">${u.ic("play")} 1-2-3-4</button></td></tr>`).join("")}</table></div>
       </section>
 
       <section id="sec-quiz" class="card">
-        <div class="card-title"><h2>🎯 Kuis Nada</h2><span class="small muted">Pemanasan telinga — ulangi kapan saja</span></div>
+        <div class="card-title"><h2>Kuis Nada</h2><span class="small muted">Pemanasan telinga — ulangi kapan saja</span></div>
         <div id="tq"><p class="muted">10 soal: 7 suku kata tunggal + 3 kata dua suku kata dari kosakata HSK 1. Jawab dengan tombol <kbd>1</kbd>–<kbd>4</kbd>.</p>
           <button class="btn primary" id="tqStart">Mulai kuis nada</button></div>
       </section>
 
       <section id="sec-scope" class="card">
-        <div class="card-title"><h2>📈 Tone Scope — lihat nada suaramu</h2></div>
+        <div class="card-title"><h2>Tone Scope — lihat nada suaramu</h2></div>
         <p class="muted">Seperti osiloskop untuk nada: rekam suaramu, lalu bandingkan kontur pitch (garis tebal) dengan target (garis putus-putus). Ini alat bantu visual — bentuk kurva yang penting, bukan tinggi absolut.</p>
         <div class="row" style="margin-bottom:10px">
-          <select id="scTarget">${HSK.toneSets.flatMap((s) => s.chars.map((c, i) => `<option value="${c}|${s.py[i]}">${c} ${s.py[i]} (nada ${i + 1})</option>`)).join("")}
+          <select id="scTarget" aria-label="Suku kata target">${HSK.toneSets.flatMap((s) => s.chars.map((c, i) => `<option value="${c}|${s.py[i]}">${c} ${s.py[i]} (nada ${i + 1})</option>`)).join("")}
             ${App.data.words.filter((w) => [...w.hz].length === 2 && w.py.split(" ").length === 2).slice(0, 80).map((w) => `<option value="${w.hz}|${w.py}">${w.hz} ${w.py}</option>`).join("")}</select>
-          <button class="btn" id="scPlay">🔊 Dengar target</button>
-          <button class="btn primary" id="scRec">🎙️ Rekam (2 detik)</button></div>
+          <button class="btn" id="scPlay">${u.ic("sound")} Dengar target</button>
+          <button class="btn primary" id="scRec">${u.ic("mic")} Rekam (2 detik)</button></div>
         <canvas class="scope" id="scope" width="900" height="260"></canvas>
         <p class="small faint" id="scMsg" style="margin-top:6px">Butuh izin mikrofon. Ucapkan setelah tombol berwarna merah, cukup keras & jelas.</p>
       </section>
 
       <section id="sec-initials" class="card">
-        <div class="card-title"><h2>🔤 Inisial (声母, bunyi awal)</h2>${doneBtn("p0-initials")}</div>
+        <div class="card-title"><h2>Inisial (声母, bunyi awal)</h2>${doneBtn("p0-initials")}</div>
         <div class="callout info" style="margin-bottom:12px">Pasangan kunci: <b>b/p, d/t, g/k</b> dibedakan oleh <b>hembusan udara</b> (taruh tisu di depan mulut — p/t/k membuat tisu bergerak). Kelompok <b>zh ch sh r</b> = lidah digulung; <b>z c s</b> = lidah datar; <b>j q x</b> = lidah rendah, bibir tersenyum.</div>
         <div class="sound-grid">${HSK.initials.map((x) => `<button class="sound" data-say="${x.ex}"><span><b>${x.p}</b><span class="zh">${x.ex}</span> <span class="small muted">${x.py}</span></span><small>${x.tip}</small></button>`).join("")}</div>
       </section>
 
       <section id="sec-finals" class="card">
-        <div class="card-title"><h2>🔡 Final (韵母, bunyi akhir)</h2>${doneBtn("p0-finals")}</div>
+        <div class="card-title"><h2>Final (韵母, bunyi akhir)</h2>${doneBtn("p0-finals")}</div>
         <div class="callout info" style="margin-bottom:12px">Aturan tulis: suku kata tanpa inisial memakai <b>y/w</b> (i → yi, u → wu, ü → yu, ia → ya, ua → wa). Setelah <b>j q x y</b>, <b>ü ditulis u</b> (ju = jü). Bedakan <b>-n</b> (lidah di gusi) vs <b>-ng</b> (pangkal lidah, seperti "ng").</div>
         <div class="sound-grid">${HSK.finals.map((x) => `<button class="sound" data-say="${x.ex}"><span><b>${x.p}</b><span class="zh">${x.ex}</span> <span class="small muted">${x.py}</span></span>${x.tip ? `<small>${x.tip}</small>` : ""}</button>`).join("")}</div>
       </section>
 
       <section id="sec-syllables" class="card">
-        <div class="card-title"><h2>🧮 Tabel suku kata (lookup table)</h2><span class="small muted">≈ 400 kombinasi valid · klik untuk melihat dekomposisi</span></div>
+        <div class="card-title"><h2>Tabel suku kata (lookup table)</h2><span class="small muted">≈ 400 kombinasi valid · klik untuk melihat dekomposisi</span></div>
         <p class="small muted" id="sylInfo">Setiap suku kata = inisial × final. Tidak semua kombinasi ada — tabel ini adalah ruang solusi lengkapnya.</p>
-        <div class="tbl-wrap"><table class="tbl syl-table">${Object.entries(HSK.syllables).map(([ini, list]) => `<tr><td>${ini}</td><td>${list.split(" ").map((s) => `<span data-syl="${s}" data-ini="${ini}" style="cursor:pointer">${s}</span>`).join("")}</td></tr>`).join("")}</table></div>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabel (bisa digulir)"><table class="tbl syl-table">${Object.entries(HSK.syllables).map(([ini, list]) => `<tr><td>${ini}</td><td>${list.split(" ").map((s) => `<span data-syl="${s}" data-ini="${ini}" style="cursor:pointer">${s}</span>`).join("")}</td></tr>`).join("")}</table></div>
       </section>
 
       <section id="sec-sandhi" class="card">
-        <div class="card-title"><h2>🔁 Perubahan Nada (变调)</h2>${doneBtn("p0-sandhi")}</div>
+        <div class="card-title"><h2>Perubahan Nada (变调)</h2>${doneBtn("p0-sandhi")}</div>
         <p class="muted">Aturan otomatis saat berbicara — seperti "compiler optimization": tulisan pinyin di kamus tetap nada asli, tetapi pengucapannya berubah.</p>
-        <div class="grid g2">${HSK.sandhi.map((r) => `<div class="card" style="margin:0"><h3>${r.rule}</h3><p class="small muted">${r.desc}</p>
-          ${r.ex.map((e) => `<div class="ex-line"><button class="icon-btn" data-say="${e[0]}">🔊</button><div><span class="zh" style="font-size:1.2rem">${e[0]}</span> <span class="small">${e[1]}</span> <b class="small" style="color:var(--accent)">${e[2]}</b></div></div>`).join("")}</div>`).join("")}</div>
+        <div class="grid g2">${HSK.sandhi.map((r) => `<div class="panel"><h3>${r.rule}</h3><p class="small muted">${r.desc}</p>
+          ${r.ex.map((e) => `<div class="ex-line"><button class="icon-btn" data-say="${e[0]}" aria-label="Dengarkan">${u.ic("sound")}</button><div><span class="zh" style="font-size:1.2rem">${e[0]}</span> <span class="small">${e[1]}</span> <b class="small" style="color:var(--accent)">${e[2]}</b></div></div>`).join("")}</div>`).join("")}</div>
       </section>
 
       <section id="sec-hanzi" class="card">
-        <div class="card-title"><h2>🖌️ Dasar Hanzi: Goresan & Radikal</h2>${doneBtn("p0-hanzi")}</div>
+        <div class="card-title"><h2>Dasar Hanzi: Goresan & Radikal</h2>${doneBtn("p0-hanzi")}</div>
         <p class="muted">Hanzi bukan gambar acak — ia dibangun dari <b>goresan</b> (stroke) → <b>komponen/radikal</b> → <b>karakter</b>, seperti komponen → modul → sistem.</p>
         <h3>8 goresan dasar</h3>
-        <div class="stroke-grid">${HSK.strokes.map((s) => `<div class="card"><svg viewBox="0 0 60 60" width="60" height="60">${`<path d="${s.path}"/>`}</svg><div class="zh"><b>${s.name}</b></div><div class="small muted">${s.desc}</div></div>`).join("")}</div>
+        <div class="stroke-grid">${HSK.strokes.map((s) => `<div class="panel"><svg viewBox="0 0 60 60" width="60" height="60">${`<path d="${s.path}"/>`}</svg><div class="zh"><b>${s.name}</b></div><div class="small muted">${s.desc}</div></div>`).join("")}</div>
         <h3 style="margin-top:16px">7 aturan urutan goresan</h3>
         <table class="tbl">${HSK.strokeRules.map((r, i) => `<tr><td>${i + 1}</td><td><b>${r[0]}</b></td><td class="zh">${r[1]}</td></tr>`).join("")}</table>
         <h3 style="margin-top:16px">20 radikal yang sering muncul di HSK 1</h3>
         <p class="small muted">Radikal memberi petunjuk makna. Contoh: semua karakter dengan 氵 berhubungan dengan air; 讠 dengan bicara.</p>
-        <div class="tbl-wrap"><table class="tbl"><tr><th>Radikal</th><th>Pinyin</th><th>Makna</th><th>Contoh</th></tr>
+        <div class="tbl-wrap" tabindex="0" role="region" aria-label="Tabel (bisa digulir)"><table class="tbl"><tr><th>Radikal</th><th>Pinyin</th><th>Makna</th><th>Contoh</th></tr>
           ${HSK.radicals.map((r) => `<tr><td class="zh" style="font-size:1.5rem;color:var(--accent)">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td class="zh" style="font-size:1.15rem">${r[3].split(" ").map((c) => `<span data-say="${c}" style="cursor:pointer;margin-right:8px">${c}</span>`).join("")}</td></tr>`).join("")}</table></div>
       </section>`;
 
@@ -144,7 +144,7 @@ App.views.lab = (function () {
         items.push({ type: "mcq", prompt: "Kombinasi nada dua suku kata?", say: w.hz, options: arr.map((o) => o.split("-").map((n) => lbl(n)).join(" + ")), answer: arr.indexOf(key),
           explain: `<span class="zh">${w.hz}</span> ${u.pyHTML(w.py)} — ${u.esc(w.mean)}`, reviewText: `${w.hz} ${w.py} → ${key}` });
       });
-      App.quiz.run(area, u.shuffle(items), { passMark: 0.8, onRetry: start, passText: "🎉 Telingamu sudah peka terhadap nada!", onFinish: (sc, pass) => {
+      App.quiz.run(area, u.shuffle(items), { passMark: 0.8, onRetry: start, passText: "Telingamu sudah peka terhadap nada!", onFinish: (sc, pass) => {
         S.flag("toneQuiz");
         App.refreshChrome();
       } });
@@ -212,7 +212,7 @@ App.views.lab = (function () {
       const btn = e.currentTarget;
       if (!navigator.mediaDevices?.getUserMedia) return msg("Browser ini tidak mendukung akses mikrofon.");
       S.track("speaking");
-      btn.classList.add("rec-on"); btn.disabled = true; msg("🎙️ Merekam… ucapkan sekarang!");
+      btn.classList.add("rec-on"); btn.disabled = true; msg("Merekam… ucapkan sekarang!");
       try {
         const pts = await App.audio.recordPitch(2000, (p) => { if (p.length % 6 === 0) drawPitch(p); });
         drawPitch(pts);

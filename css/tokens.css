@@ -1,0 +1,196 @@
+/* =========================================================
+   学中文 — design tokens
+   Satu sumber untuk warna, tipografi, jarak, radius, gerak.
+   Komponen di style.css HANYA memakai token semantik di bawah, bukan nilai mentah.
+   Setiap pasangan teks/latar sudah dicek ≥ 4,5:1 (WCAG AA) di kedua tema.
+   ========================================================= */
+
+:root {
+  /* ---------- tipografi: skala 1,2 (minor third), basis 16 px ---------- */
+  --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif;
+  --font-zh: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Source Han Sans SC", "Hiragino Sans GB", sans-serif;
+  --font-kai: "KaiTi", "STKaiti", "Kaiti SC", var(--font-zh);
+  --fs-2xs: 0.6875rem; /* 11 — batas bawah, hanya untuk label di dalam token kalimat */
+  --fs-xs: 0.75rem;    /* 12 */
+  --fs-sm: 0.875rem;   /* 14 */
+  --fs-md: 1rem;       /* 16 — teks isi */
+  --fs-lg: 1.2rem;     /* 19 */
+  --fs-xl: 1.44rem;    /* 23 */
+  --fs-2xl: 1.728rem;  /* 28 */
+  --fs-3xl: 2.074rem;  /* 33 */
+  --fs-hz-sm: 1.25rem; /* hanzi di dalam kalimat */
+  --fs-hz-md: 1.75rem; /* hanzi di daftar */
+  --fs-hz-lg: 2.5rem;  /* hanzi di kartu kata */
+  --fs-hz-xl: 4.5rem;  /* hanzi di flash card */
+  --lh-tight: 1.2;
+  --lh-body: 1.6;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ---------- jarak: basis 4 px ---------- */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+  --sp-12: 48px;
+
+  /* ---------- bentuk & gerak ---------- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 999px;
+  --radius: var(--r-lg);
+  --tap: 44px;                 /* target sentuh minimum (WCAG 2.5.8 / HIG) */
+  --sidebar-w: 232px;
+  --content-max: 1120px;
+  --dur-fast: 120ms;
+  --dur: 200ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+
+  /* ---------- tema terang (default) ---------- */
+  color-scheme: light;
+  --bg: #f7f5f0;               /* kertas */
+  --surface: #fff;
+  --surface-2: #efece5;
+  --line: #e2ddd3;
+  --line-strong: #cbc4b7;
+  --text: #1c1a17;             /* tinta */
+  --text-2: #57524a;
+  --text-3: #6b655b;
+  --accent: #b42318;           /* merah stempel (印章) — warna merek */
+  --accent-strong: #b42318;    /* latar tombol utama */
+  --on-accent: #fff;
+  --accent-soft: #fbeae7;
+  --focus: #1b64b3;
+  --good: #1e6b34;
+  --good-soft: #e4f1e7;
+  --warn: #8a4b00;
+  --warn-soft: #fbefdc;
+  --bad: #b42318;
+  --bad-soft: #fbeae7;
+  --info: #1b64b3;
+  --info-soft: #e7f0fa;
+  --shadow: 0 1px 2px rgb(28 26 23 / 6%);
+  --shadow-pop: 0 12px 32px rgb(28 26 23 / 18%);
+  --scrim: rgb(20 19 18 / 55%);
+
+  /* warna skill (kategorikal, urutan tetap; juga warna peran kata di struktur kalimat) */
+  --s-vocab: #1b64b3;
+  --s-grammar: #a8460f;
+  --s-reading: #00796b;
+  --s-listening: #8a5f00;
+  --s-speaking: #b8336d;
+  --s-writing: #22762f;
+
+  /* warna nada (konvensi aplikasi: 1 merah, 2 hijau, 3 biru, 4 ungu, netral abu) */
+  --t1: #c4271f;
+  --t2: #2b7a3b;
+  --t3: #1864ab;
+  --t4: #8e3aa8;
+  --t5: #656b72;
+
+  /* heatmap (ramp biru) */
+  --h0: #e9e5dc;
+  --h1: #b6d5f8;
+  --h2: #84b9f3;
+  --h3: #338ced;
+  --h4: #1b64be;
+}
+
+/* ---------- tema gelap: ikut sistem, kecuali pengguna memilih terang ---------- */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #141312;
+    --surface: #1c1b19;
+    --surface-2: #262522;
+    --line: #34322e;
+    --line-strong: #4a4741;
+    --text: #f0ede7;
+    --text-2: #c2bcb2;
+    --text-3: #a39d93;
+    --accent: #ff8a7e;
+    --accent-strong: #c4281d;
+    --on-accent: #fff;
+    --accent-soft: #3a201d;
+    --focus: #74b9f5;
+    --good: #6fd68a;
+    --good-soft: #1b3022;
+    --warn: #f5b462;
+    --warn-soft: #3a2a14;
+    --bad: #ff8a7e;
+    --bad-soft: #3a201d;
+    --info: #74b9f5;
+    --info-soft: #182a3d;
+    --shadow: none;
+    --shadow-pop: 0 12px 32px rgb(0 0 0 / 50%);
+    --scrim: rgb(0 0 0 / 65%);
+    --s-vocab: #6fb0f5;
+    --s-grammar: #f2925a;
+    --s-reading: #3fcfb2;
+    --s-listening: #e6b84a;
+    --s-speaking: #f285b6;
+    --s-writing: #5fcf6f;
+    --t1: #ff8a80;
+    --t2: #69d27c;
+    --t3: #74b9f5;
+    --t4: #e0a0f2;
+    --t5: #a9afb6;
+    --h0: #2a2926;
+    --h1: #0f4a96;
+    --h2: #1757ac;
+    --h3: #2370cd;
+    --h4: #519ced;
+  }
+}
+
+/* ---------- tema gelap dipilih manual (Pengaturan → Tema) ---------- */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #141312;
+  --surface: #1c1b19;
+  --surface-2: #262522;
+  --line: #34322e;
+  --line-strong: #4a4741;
+  --text: #f0ede7;
+  --text-2: #c2bcb2;
+  --text-3: #a39d93;
+  --accent: #ff8a7e;
+  --accent-strong: #c4281d;
+  --on-accent: #fff;
+  --accent-soft: #3a201d;
+  --focus: #74b9f5;
+  --good: #6fd68a;
+  --good-soft: #1b3022;
+  --warn: #f5b462;
+  --warn-soft: #3a2a14;
+  --bad: #ff8a7e;
+  --bad-soft: #3a201d;
+  --info: #74b9f5;
+  --info-soft: #182a3d;
+  --shadow: none;
+  --shadow-pop: 0 12px 32px rgb(0 0 0 / 50%);
+  --scrim: rgb(0 0 0 / 65%);
+  --s-vocab: #6fb0f5;
+  --s-grammar: #f2925a;
+  --s-reading: #3fcfb2;
+  --s-listening: #e6b84a;
+  --s-speaking: #f285b6;
+  --s-writing: #5fcf6f;
+  --t1: #ff8a80;
+  --t2: #69d27c;
+  --t3: #74b9f5;
+  --t4: #e0a0f2;
+  --t5: #a9afb6;
+  --h0: #2a2926;
+  --h1: #0f4a96;
+  --h2: #1757ac;
+  --h3: #2370cd;
+  --h4: #519ced;
+}
