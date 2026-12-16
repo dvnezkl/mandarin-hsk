@@ -94,6 +94,19 @@ HSK.units.push(
       quiz: [
         ["\"Kalian\" dalam Mandarin:",["你们","我们","他们"],"你 + 们."],
         ["Sapaan sopan untuk guru/orang tua:",["您好","你们好","它好"],"您 = Anda."]
+      ] },
+    { id: "g-wei", title: "喂 & kalimat tanpa subjek",
+      formula: "喂！   |   谢谢！   |   再见！",
+      explain: "Silabus HSK 1 memuat 喂 sebagai kata seru (#27) dan kalimat tanpa pola subjek–predikat (#45). Artinya satu kata atau frasa saja bisa menjadi kalimat utuh, misalnya salam, terima kasih, atau 喂 saat mengangkat telepon (CC-CEDICT: 喂 wéi = hello, when answering the phone).",
+      examples: [
+        ["喂 ， 你好 ！", "Wéi, nǐ hǎo!", "Halo (di telepon), halo!"],
+        ["谢谢 ！", "Xièxie!", "Terima kasih!"],
+        ["再见 ！", "Zàijiàn!", "Sampai jumpa!"]
+      ],
+      mistakes: [],
+      quiz: [
+        ["Mengangkat telepon: ___ ，你好！", ["喂", "吗", "呢"], "喂 = halo saat menjawab telepon."],
+        ["“谢谢！” adalah…", ["kalimat utuh tanpa subjek", "kalimat yang salah", "pertanyaan"], "Satu kata pun bisa jadi kalimat (silabus #45)."]
       ] }
   ],
   dialogue: {
@@ -308,6 +321,19 @@ HSK.units.push(
       quiz: [
         ["\"Saya 30 tahun\" =",["我三十岁。","我是三十。","我三十个岁。"],"S + Num + 岁."],
         ["岁 adalah kata untuk…",["umur","jam","hari"],"岁 = tahun umur."]
+      ] },
+    { id: "g-di", title: "Awalan 第 — angka urutan",
+      formula: "第 + Angka (+ MW + N)",
+      explain: "Silabus HSK 1 mencantumkan 第 dan 小 sebagai awalan (#1), serta cara menyebut urutan: 第 + angka (#68). 第 + angka = urutan: 一 satu → 第一 pertama (CC-CEDICT: prefix indicating ordinal number). Tabel silabus tidak memberi contoh untuk awalan 小.",
+      examples: [
+        ["我 是 第 一 个 。", "Wǒ shì dì yī ge.", "Saya yang pertama."],
+        ["她 是 第 二 个 学生 。", "Tā shì dì èr ge xuésheng.", "Dia murid yang kedua."],
+        ["第 三 个 是 谁 ？", "Dì sān ge shì shéi?", "Yang ketiga siapa?"]
+      ],
+      mistakes: [],
+      quiz: [
+        ["“Yang kedua” =", ["第二个", "二第个", "两个"], "第 + angka + kata satuan."],
+        ["Awalan untuk angka urutan:", ["第", "几", "两"], "第一, 第二, 第三 …"]
       ] }
   ],
   dialogue: {
@@ -680,6 +706,19 @@ HSK.units.push(
       quiz: [
         ["Minuman yang enak = 很好 ___",["喝","吃","听"],"好喝 untuk minuman."],
         ["面条儿 ___ 好吃。",["很","是","有"],"S + 很 + Adj."]
+      ] },
+    { id: "g-bei", title: "杯 — wadah dipakai sebagai kata satuan",
+      formula: "Angka + 杯 + Minuman",
+      explain: "Silabus HSK 1 menggolongkan 杯 sebagai kata satuan pinjaman (#13): nama wadah dipinjam menjadi kata satuan (CC-CEDICT: 杯 = cup; classifier for certain containers of liquids). 杯子 = gelas (bendanya), 一杯水 = segelas air (jumlahnya).",
+      examples: [
+        ["一 杯 水", "yì bēi shuǐ", "segelas air"],
+        ["我 要 两 杯 茶 。", "Wǒ yào liǎng bēi chá.", "Saya mau dua gelas teh."],
+        ["我 想 喝 一 杯 牛奶 。", "Wǒ xiǎng hē yì bēi niúnǎi.", "Saya ingin minum segelas susu."]
+      ],
+      mistakes: [],
+      quiz: [
+        ["“Segelas teh” =", ["一杯茶", "一个杯茶", "一茶杯"], "Angka + 杯 + minuman."],
+        ["“Dua gelas air” =", ["两杯水", "二杯水", "两水杯"], "两 dipakai sebelum kata satuan."]
       ] }
   ],
   dialogue: {

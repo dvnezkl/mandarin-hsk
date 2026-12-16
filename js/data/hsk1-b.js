@@ -74,6 +74,19 @@ HSK.units.push(
       quiz: [
         ["Urutan benar:",["我在超市买东西。","我买东西在超市。","在我超市买东西。"],"S + 在 + Tempat + V."],
         ["\"Saya tinggal di Jakarta\" =",["我住在雅加达。","我在住雅加达。","我雅加达住。"],"住在 + Tempat."]
+      ] },
+    { id: "g-cunxian", title: "Tempat + 有/是 + benda — apa yang ada di sana",
+      formula: "Tempat + 有 + Num + MW + N   |   Tempat + 是 + N",
+      explain: "Silabus HSK 1 memuat kalimat keberadaan dalam dua bentuk: Tempat + 是 + benda (#54) dan Tempat + 有 + jumlah + benda (#55). Tempat berada di AWAL kalimat. Dengan 有: di tempat itu ada (sejumlah) benda. Dengan 是: benda yang ada di tempat itu adalah …",
+      examples: [
+        ["桌子 上 有 一 本 书 。", "Zhuōzi shang yǒu yì běn shū.", "Di atas meja ada sebuah buku."],
+        ["家 里 有 三 个 人 。", "Jiā li yǒu sān ge rén.", "Di rumah ada tiga orang."],
+        ["椅子 上 是 我 的 书 。", "Yǐzi shang shì wǒ de shū.", "Yang di atas kursi itu bukuku."]
+      ],
+      mistakes: [],
+      quiz: [
+        ["“Di atas meja ada sebuah buku” =", ["桌子上有一本书。", "一本书有桌子上。", "有桌子上一本书。"], "Tempat di depan, lalu 有."],
+        ["Di kalimat keberadaan, tempat diletakkan…", ["di awal kalimat", "di akhir kalimat", "setelah 有"], "Tempat + 有/是 + benda."]
       ] }
   ],
   dialogue: {
@@ -269,6 +282,19 @@ HSK.units.push(
       quiz: [
         ["请等 ___。",["一下","一点儿","一些"],"V + 一下."],
         ["Fungsi 一下:",["melunakkan permintaan","menunjukkan masa lalu","negasi"],"Melunakkan."]
+      ] },
+    { id: "g-liandong", title: "去/来 + Tempat + V — pergi untuk melakukan sesuatu",
+      formula: "S + 去/来 + Tempat + V + O",
+      explain: "Silabus HSK 1 memuat kalimat dengan dua kata kerja berurutan dalam dua bentuk: tindakan kedua adalah TUJUAN tindakan pertama (#56) — pola ini; dan tindakan pertama adalah CARA melakukan tindakan kedua (#57) — pola 坐 + kendaraan. Kedua tindakan disebut sesuai urutan terjadinya.",
+      examples: [
+        ["我 去 商店 买 东西 。", "Wǒ qù shāngdiàn mǎi dōngxi.", "Saya pergi ke toko untuk belanja."],
+        ["他 来 中国 学习 汉语 。", "Tā lái Zhōngguó xuéxí Hànyǔ.", "Dia datang ke Tiongkok untuk belajar bahasa Mandarin."],
+        ["我们 去 饭店 吃 饭 。", "Wǒmen qù fàndiàn chī fàn.", "Kami pergi ke restoran untuk makan."]
+      ],
+      mistakes: [],
+      quiz: [
+        ["“Saya ke toko untuk belanja” =", ["我去商店买东西。", "我买东西去商店。", "我商店去买东西。"], "去 + tempat dulu, lalu tujuannya."],
+        ["Di 我去饭店吃饭, kata kerja 吃 menunjukkan…", ["tujuan", "cara", "waktu"], "Silabus #56: tindakan kedua = tujuan."]
       ] }
   ],
   dialogue: {
@@ -600,6 +626,32 @@ HSK.units.push(
       quiz: [
         ["Jawaban \"betul\" =",["对","是吗","好吗"],"对 = benar."],
         ["他是医生，___？(kan?)",["对不对","对吗不","不对吗对"],"Tag question → 对不对."]
+      ] },
+    { id: "g-he-dui", title: "和 / 对 sebagai kata depan — dengan & kepada",
+      formula: "S + 和 + Orang + V   |   S + 对 + Orang + Adj",
+      explain: "Silabus HSK 1 membedakan 和 sebagai kata depan yang menunjuk pihak sasaran (#22) dari 和 sebagai kata sambung “dan” (#23). 对 juga tercantum sebagai kata depan (#22). Kata depan + orang diletakkan SEBELUM kata kerja atau kata sifat. CC-CEDICT: 和 = with; 对 = towards; to treat (sb a certain way). Berbeda dengan 对 “benar”.",
+      examples: [
+        ["大家 对 我 很 好 。", "Dàjiā duì wǒ hěn hǎo.", "Semua orang baik kepadaku."],
+        ["老师 对 学生 很 好 。", "Lǎoshī duì xuésheng hěn hǎo.", "Guru baik kepada murid."],
+        ["我 想 和 你 说话 。", "Wǒ xiǎng hé nǐ shuōhuà.", "Saya ingin bicara denganmu."]
+      ],
+      mistakes: [],
+      quiz: [
+        ["“Dia baik kepadaku” =", ["他对我很好。", "他很好对我。", "他我对很好。"], "对 + orang sebelum kata sifat."],
+        ["Di 我想和你说话, 和 berarti…", ["dengan", "dan", "benar"], "和 sebagai kata depan = dengan."]
+      ] },
+    { id: "g-fuju", title: "Kalimat majemuk: …，也… / …，还…",
+      formula: "Klausa 1 ， (S) + 也/还 + V …",
+      explain: "Silabus HSK 1 memuat kalimat majemuk tanpa kata penghubung (#59) — dua klausa cukup dipisah koma — dan kalimat majemuk setara dengan …，也… (#60) dan …，还… (#61). 也 dan 还 diletakkan SEBELUM kata kerja di klausa kedua.",
+      examples: [
+        ["我 是 学生 ， 他 也 是 学生 。", "Wǒ shì xuésheng, tā yě shì xuésheng.", "Saya pelajar, dia juga pelajar."],
+        ["我 会 说 汉语 ， 还 会 写 汉字 。", "Wǒ huì shuō Hànyǔ, hái huì xiě Hànzì.", "Saya bisa berbahasa Mandarin, juga bisa menulis hanzi."],
+        ["今天 很 冷 ， 我 不 去 学校 。", "Jīntiān hěn lěng, wǒ bú qù xuéxiào.", "Hari ini dingin, saya tidak pergi ke sekolah."]
+      ],
+      mistakes: [],
+      quiz: [
+        ["我是学生，他 ___ 是学生。", ["也", "吗", "呢"], "…，也… = juga."],
+        ["Di 我会说汉语，还会写汉字, 还 diletakkan…", ["sebelum kata kerja 会", "di akhir kalimat", "sebelum 我"], "也/还 + kata kerja di klausa kedua."]
       ] }
   ],
   dialogue: {

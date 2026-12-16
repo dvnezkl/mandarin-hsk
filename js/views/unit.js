@@ -166,6 +166,7 @@ App.views.unit = (function () {
         <div class="card gp" data-nw-box>
           <div class="gp-head"><span class="pill accent">G${gi + 1}</span><h3>${u.esc(g.title)}</h3></div>
           <div class="formula">${formulaHTML(g.formula)}</div>
+          ${App.syl.cite(g.id)}
           <p>${u.esc(g.explain)}</p>
           ${g.examples.map((ex) => `<div class="ex-line"><button class="icon-btn" data-say="${u.esc(u.cleanZh(ex[0]))}">🔊</button>
             <div><div class="zh">${u.esc(u.cleanZh(ex[0]))}</div><div class="py">${u.esc(ex[1])}</div><div class="id">${u.esc(ex[2])}</div></div></div>`).join("")}

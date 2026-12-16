@@ -37,7 +37,7 @@ Jika suara tidak keluar, buka *Windows Settings → Time & language → Speech �
 flowchart LR
   subgraph DATA["📦 Data (js/data)"]
     CUR[curriculum.js<br/>jenjang · acuan pinyin · radikal]
-    H1[hsk1-a.js + hsk1-b.js<br/>15 unit · 300 kata · 55 grammar · dialog]
+    H1[hsk1-a.js + hsk1-b.js<br/>15 unit · 300 kata · 62 grammar · dialog]
     MI[missions.js<br/>41 misi harian berbasis masalah]
     HZ[hanzi.js<br/>248 karakter: komponen · jenis · cerita · logika kata]
     QA[grammar-qa.js<br/>39 pola tanya → jawab]
@@ -85,7 +85,7 @@ flowchart LR
 
 ### 🎯 Misi harian: 1 hari = 1 masalah
 
-Isi HSK 1 (300 kata, 55 poin grammar, urutan 15 unit) **tidak diubah**. Yang diubah adalah cara penyajiannya:
+Isi HSK 1 (300 kata, 62 poin grammar yang dicocokkan dengan daftar grammar resmi, urutan 15 unit) **tidak diubah**. Yang diubah adalah cara penyajiannya:
 setiap unit dipecah menjadi 2–3 misi, dan setiap misi adalah satu masalah nyata yang harus dipecahkan.
 Ceritanya: kamu Devin (nama Mandarin 戴文 Dài Wén), insinyur Indonesia yang mulai bekerja dengan tim dari Tiongkok.
 
@@ -97,7 +97,7 @@ Ceritanya: kamu Devin (nama Mandarin 戴文 Dài Wén), insinyur Indonesia yang 
 | 🏁 Tantangan | Susun kalimat (kepingan kata ada bantuan pinyin & arti) dan tanggapi lawan bicara. Lulus ≥ 80% = misi selesai |
 | 🗣️ Ucapkan | Shadowing kalimat-kalimat yang baru disusun |
 
-Validasi data: setiap kata HSK 1 muncul tepat di satu misi, semua 55 grammar terpakai, dan setiap kalimat tantangan hanya memakai kata yang sudah dipelajari sampai misi itu.
+Validasi data: setiap kata HSK 1 muncul tepat di satu misi, semua 62 grammar terpakai, dan setiap kalimat tantangan hanya memakai kata yang sudah dipelajari sampai misi itu.
 Halaman **📈 Tracker** menampilkan status setiap kata (belum / dipelajari / dikuasai, jadwal review), rumus katanya, contoh pemakaiannya, dan status setiap poin grammar,
 termasuk pola tanya–jawab dan berapa kalimat misi yang sudah menerapkan pola itu.
 
@@ -184,7 +184,9 @@ Tidak ada buku cetak yang dipakai. Pemeriksaan terakhir: 16 Des 2026.
 | Arti kata & karakter (Indonesia) | Terjemahan AI dari CC-CEDICT / Unihan | Diperiksa manual terhadap sumber; tetap terjemahan |
 | Struktur, jenis, petunjuk asal-usul 248 karakter | [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) `dictionary.txt` (dari Unihan & CJKlib) | ✅ Dikutip apa adanya (Inggris) + terjemahan AI. Petunjuknya alat bantu ingat, bukan kajian sejarah aksara |
 | Cerita & "logika kata" buatan AI | — | ❌ Dihapus |
-| 55 poin grammar, rumus, kesalahan umum | Ditulis AI | ⚠️ Belum dicocokkan dengan daftar grammar resmi silabus |
+| Daftar grammar HSK 1 | 《中文水平考试 HSK 考试大纲》 (中外语言交流合作中心, 2025-11 terbit, 2026-07 berlaku), 语法大纲 · HSK（一级）语法, hlm. 308–310 | ✅ 70 poin resmi dikutip apa adanya di `js/data/syllabus.js`. 65 punya pola di aplikasi, 1 lewat contoh, 4 konsep dasar, 0 belum. 7 poin baru ditambahkan (喂/kalimat tanpa subjek, 第, 杯, kalimat keberadaan, 去 + tempat + V, 和/对 kata depan, kalimat majemuk) |
+| Poin aplikasi di luar daftar HSK 1 | Silabus yang sama | ⚠️ 3 ditandai: 好 + V (kosakata), 看见/听见 (pola hasil baru di HSK 2, hlm. 312), 给 sebagai kata depan (HSK 2, hlm. 311) |
+| Penjelasan, rumus, contoh, kesalahan umum tiap pola | Ditulis AI | Silabus hanya berisi daftar, tanpa penjelasan. Setiap pola menampilkan nomor poin resmi yang dirujuk |
 | Misi, cerita, kalimat tantangan | Ditulis AI, divalidasi otomatis (kata yang dipakai) | Bukan materi resmi |
 | Urutan goresan | [Hanzi Writer](https://hanziwriter.org) (MIT), data Make Me a Hanzi | Dataset terbuka |
 | Suara | TTS browser / Google Translate TTS | Suara mesin |

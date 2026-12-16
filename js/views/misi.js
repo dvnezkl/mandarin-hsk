@@ -184,6 +184,7 @@ App.views.misi = (function () {
     return `<div class="card gp" data-nw-box>
       <div class="gp-head"><span class="pill accent">Pola ${gi + 1}</span><h3>${u.esc(g.title)}</h3><span class="spacer"></span>${statusPill(S.grammarStatus(g.id))}</div>
       <div class="formula">${App.views.unit.formulaHTML(g.formula)}</div>
+      ${App.syl.cite(g.id)}
       <p>${u.esc(g.explain)}</p>
       ${qa ? `<div class="qa-box">
         <div class="qa-cols">

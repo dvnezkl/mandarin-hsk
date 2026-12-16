@@ -1,6 +1,6 @@
 /* =========================================================
    MISI HARIAN — HSK 1 disajikan sebagai masalah nyata
-   Isi tetap 100% HSK 3.0 Level 1: 300 kata & 55 poin grammar
+   Isi tetap 100% HSK 3.0 Level 1: 300 kata & 62 poin grammar (55 awal + 7 dari silabus resmi)
    (urutan unit HSK dipertahankan). Setiap misi = 1 hari belajar.
    Alur cerita: kamu "Devin" (戴文), insinyur Indonesia yang mulai
    bekerja dengan tim dari Tiongkok (rekan: 王小月 Wang Xiaoyue).
@@ -22,7 +22,7 @@ HSK.missions = [
   { id: "m01", unit: "h1u01", icon: "📞", title: "Panggilan video pertama",
     problem: "Besok pagi kamu ikut video call pertama dengan tim dari Tiongkok. Kamu harus membuka panggilan dengan sopan, menanyakan kabar, berterima kasih, lalu menutup panggilan.",
     can: "Menyapa dengan sopan, menanyakan kabar, berterima kasih, dan pamit.",
-    words: ["你好", "你", "您", "我", "好", "吗", "谢谢", "不客气", "再见", "喂"], grammar: ["g-ma"],
+    words: ["你好", "你", "您", "我", "好", "吗", "谢谢", "不客气", "再见", "喂"], grammar: ["g-ma", "g-wei"],
     tasks: [
       ["build", "Panggilan tersambung. Buka dengan sopan (pakai 您): “Halo, apa kabar Bapak/Ibu!”", "喂 ， 您 好 ！", "Wéi, nín hǎo!", "Halo, apa kabar (sopan)!"],
       ["build", "Tanyakan kabar rekanmu.", "你 好 吗 ？", "Nǐ hǎo ma?", "Apa kabarmu?"],
@@ -112,14 +112,15 @@ HSK.missions = [
   { id: "m08", unit: "h1u03", icon: "🎂", title: "Anak rekan ikut video call",
     problem: "Anak rekanmu tiba-tiba muncul di video call. Tanyakan umurnya, jawab umurmu, dan sebutkan jumlah teman Tiongkok-mu dengan kata satuan yang benar.",
     can: "Menyebut umur dengan 岁 (tanpa 是), memakai kata satuan 个, dan membedakan 两 vs 二.",
-    words: ["几", "岁", "个", "两", "第"], grammar: ["g-sui", "g-mw", "g-liang"],
+    words: ["几", "岁", "个", "两", "第"], grammar: ["g-sui", "g-mw", "g-liang", "g-di"],
     tasks: [
       ["build", "Tanyakan umur anak itu.", "你 几 岁 ？", "Nǐ jǐ suì?", "Kamu umur berapa?"],
       ["reply", "Anak itu bertanya balik kepadamu:", "你几岁？", "Nǐ jǐ suì?", "Kamu umur berapa?",
         [["我三十岁。", "Saya 30 tahun."], ["我是三十。", "Saya adalah tiga puluh. (salah)"], ["三十个岁。", "Tiga puluh buah tahun. (salah)"]], "Umur: S + angka + 岁, tanpa 是 dan tanpa 个."],
       ["build", "Sebutkan: “dua teman Tiongkok”.", "两 个 中国 朋友", "liǎng ge Zhōngguó péngyou", "dua (orang) teman Tiongkok"],
       ["build", "“Yang kedua adalah Wang Xiaoyue.”", "第 二 个 是 王小月 。", "Dì èr ge shì Wáng Xiǎoyuè.", "Yang kedua adalah Wang Xiaoyue."],
-      ["build", "“Dia delapan tahun.”", "她 八 岁 。", "Tā bā suì.", "Dia (perempuan) delapan tahun."]
+      ["build", "“Dia delapan tahun.”", "她 八 岁 。", "Tā bā suì.", "Dia (perempuan) delapan tahun."],
+      ["build", "Kamu yang pertama masuk panggilan: “Saya yang pertama!”", "我 是 第 一 个 ！", "Wǒ shì dì yī ge!", "Saya yang pertama!"]
     ] },
   { id: "m09", unit: "h1u03", icon: "📊", title: "Data tim proyek",
     problem: "Kamu menyiapkan laporan ukuran tim. Tanyakan jumlah orang di tim Tiongkok, pahami angka ratusan–ribuan, dan sebutkan proporsinya.",
@@ -261,7 +262,7 @@ HSK.missions = [
   { id: "m20", unit: "h1u07", icon: "🥟", title: "Mentraktir tim di restoran",
     problem: "Kamu mentraktir tim makan malam di restoran Tiongkok. Pesan makanan dengan 要 dan ajak semua orang dengan 吧.",
     can: "Memesan dengan 要 dan mengajak / menyarankan dengan 吧.",
-    words: ["要", "饭", "米饭", "菜", "饺子", "包子", "面条儿", "杯子", "饭店", "吧"], grammar: ["g-ba"],
+    words: ["要", "饭", "米饭", "菜", "饺子", "包子", "面条儿", "杯子", "饭店", "吧"], grammar: ["g-ba", "g-bei"],
     tasks: [
       ["reply", "Pelayan bertanya:", "你们要吃什么？", "Nǐmen yào chī shénme?", "Kalian mau makan apa?",
         [["我要饺子和米饭。", "Saya mau pangsit dan nasi."], ["我吃要饺子。", "(salah urutan)"], ["我们是饺子。", "Kami adalah pangsit."]], "Pola memesan: 我 + 要 + makanan."],
@@ -337,14 +338,15 @@ HSK.missions = [
   { id: "m26", unit: "h1u09", icon: "📱", title: "Di mana ponselku?",
     problem: "Kamu tidak menemukan barang di kantor. Jelaskan posisi benda dengan kata posisi (atas, bawah, depan, belakang, luar).",
     can: "Menyebut posisi: benda + 在 + tempat + 上/下/前/后/里/外.",
-    words: ["上", "下", "前", "后", "里", "外", "边", "外边", "这边", "那边", "桌子", "椅子"], grammar: ["g-fangwei"],
+    words: ["上", "下", "前", "后", "里", "外", "边", "外边", "这边", "那边", "桌子", "椅子"], grammar: ["g-fangwei", "g-cunxian"],
     tasks: [
       ["build", "“Bukunya di atas meja.”", "书 在 桌子 上 。", "Shū zài zhuōzi shang.", "Bukunya di atas meja."],
       ["build", "“Gelasnya di bawah kursi.”", "杯子 在 椅子 下 。", "Bēizi zài yǐzi xià.", "Gelasnya di bawah kursi."],
       ["reply", "Kamu bertanya, rekanmu menjawab:", "超市在饭店后边。", "Chāoshì zài fàndiàn hòubian.", "Supermarketnya di belakang hotel.",
         [["Supermarket di belakang hotel.", ""], ["Hotel di belakang supermarket.", ""], ["Supermarket di depan hotel.", ""]], "Rumus: A 在 B + posisi = A berada di posisi B."],
       ["build", "“Dia di luar.”", "他 在 外边 。", "Tā zài wàibian.", "Dia di luar."],
-      ["build", "“Teh ada di sebelah sini.”", "茶 在 这边 。", "Chá zài zhèbian.", "Tehnya di sebelah sini."]
+      ["build", "“Teh ada di sebelah sini.”", "茶 在 这边 。", "Chá zài zhèbian.", "Tehnya di sebelah sini."],
+      ["build", "Jelaskan isi meja: “Di atas meja ada sebuah buku.”", "桌子 上 有 一 本 书 。", "Zhuōzi shang yǒu yì běn shū.", "Di atas meja ada sebuah buku."]
     ] },
   { id: "m27", unit: "h1u09", icon: "🏠", title: "Kamu tinggal di mana?",
     problem: "Rekan baru bertanya tempat tinggalmu dan barang milikmu. Jelaskan di mana kamu tinggal dan melakukan kegiatan.",
@@ -413,14 +415,15 @@ HSK.missions = [
   { id: "m32", unit: "h1u11", icon: "🚕", title: "Naik apa ke sana?",
     problem: "Di Beijing kamu harus berpindah tempat. Jelaskan naik kendaraan apa dan tanyakan caranya ke suatu tempat.",
     can: "Kata kerja berantai: 坐 + kendaraan + 去 + tempat, dan 怎么 + 去.",
-    words: ["坐", "开", "开车", "车", "出租车", "火车", "飞机"], grammar: ["g-zuo", "g-zenme"],
+    words: ["坐", "开", "开车", "车", "出租车", "火车", "飞机"], grammar: ["g-zuo", "g-zenme", "g-liandong"],
     tasks: [
       ["reply", "Rekanmu bertanya:", "你怎么去北京？", "Nǐ zěnme qù Běijīng?", "Kamu ke Beijing naik apa?",
         [["我坐飞机去北京。", "Saya naik pesawat ke Beijing."], ["我坐去北京飞机。", "(salah urutan)"], ["我飞机坐去北京。", "(salah urutan)"]], "Urutan berantai: 坐 + kendaraan + 去 + tempat."],
       ["build", "“Saya naik taksi ke hotel.”", "我 坐 出租车 去 饭店 。", "Wǒ zuò chūzūchē qù fàndiàn.", "Saya naik taksi ke hotel."],
       ["build", "Tanya: “Bagaimana caramu ke sekolah?”", "你 怎么 去 学校 ？", "Nǐ zěnme qù xuéxiào?", "Kamu ke sekolah naik apa / bagaimana?"],
       ["build", "“Dia menyetir ke supermarket.”", "他 开车 去 超市 。", "Tā kāichē qù chāoshì.", "Dia menyetir ke supermarket."],
-      ["build", "“Saya naik kereta pulang.”", "我 坐 火车 回 家 。", "Wǒ zuò huǒchē huí jiā.", "Saya naik kereta pulang ke rumah."]
+      ["build", "“Saya naik kereta pulang.”", "我 坐 火车 回 家 。", "Wǒ zuò huǒchē huí jiā.", "Saya naik kereta pulang ke rumah."],
+      ["build", "Jelaskan tujuanmu: “Saya pergi ke toko untuk belanja.”", "我 去 商店 买 东西 。", "Wǒ qù shāngdiàn mǎi dōngxi.", "Saya pergi ke toko untuk belanja."]
     ] },
 
   /* ---------------- Unit 12 ---------------- */
@@ -528,7 +531,7 @@ HSK.missions = [
   { id: "m41", unit: "h1u15", icon: "🏁", title: "Misi akhir: hari kerja pertama",
     problem: "Hari pertama bekerja di kantor Beijing! Jelaskan pekerjaanmu, pastikan informasi dengan 对不对, dan tutup hari dengan perpisahan yang hangat.",
     can: "Memakai 还 (masih / lagi) dan 对 (benar / “kan?”).",
-    words: ["公司", "工作", "还", "对"], grammar: ["g-hai", "g-dui"],
+    words: ["公司", "工作", "还", "对"], grammar: ["g-hai", "g-dui", "g-he-dui", "g-fuju"],
     tasks: [
       ["build", "“Saya bekerja di perusahaan Tiongkok.”", "我 在 中国 公司 工作 。", "Wǒ zài Zhōngguó gōngsī gōngzuò.", "Saya bekerja di perusahaan Tiongkok."],
       ["build", "“Dia masih di kantor.”", "他 还 在 公司 。", "Tā hái zài gōngsī.", "Dia masih di kantor."],
@@ -536,6 +539,8 @@ HSK.missions = [
         [["对，我是印尼人。", "Benar, saya orang Indonesia."], ["对不对，我是。", "(salah)"], ["不对，我是印尼人。", "(kontradiktif)"]], "对 = benar; 对不对 = “benar tidak? / kan?”."],
       ["build", "Pastikan data rekan barumu: “Kamu orang Tiongkok, kan?”", "你 是 中国 人 ， 对 不 对 ？", "Nǐ shì Zhōngguó rén, duì bu duì?", "Kamu orang Tiongkok, kan?"],
       ["build", "Tanya: “Kamu masih punya pertanyaan?”", "你 还 有 问题 吗 ？", "Nǐ hái yǒu wèntí ma?", "Kamu masih ada pertanyaan?"],
-      ["build", "Tutup hari: “Senang berkenalan dengan kalian, sampai besok!”", "认识 你们 很 高兴 ， 明天 见 ！", "Rènshi nǐmen hěn gāoxìng, míngtiān jiàn!", "Senang berkenalan dengan kalian, sampai besok!"]
+      ["build", "Tutup hari: “Senang berkenalan dengan kalian, sampai besok!”", "认识 你们 很 高兴 ， 明天 见 ！", "Rènshi nǐmen hěn gāoxìng, míngtiān jiàn!", "Senang berkenalan dengan kalian, sampai besok!"],
+      ["build", "Ceritakan hari pertamamu: “Semua orang baik kepadaku.”", "大家 对 我 很 好 。", "Dàjiā duì wǒ hěn hǎo.", "Semua orang baik kepadaku."],
+      ["build", "Perkenalkan kemampuanmu: “Saya bisa berbahasa Mandarin, juga bisa menulis hanzi.”", "我 会 说 汉语 ， 还 会 写 汉字 。", "Wǒ huì shuō Hànyǔ, hái huì xiě Hànzì.", "Saya bisa berbahasa Mandarin, juga bisa menulis hanzi."]
     ] }
 ];

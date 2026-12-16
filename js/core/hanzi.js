@@ -159,7 +159,12 @@ App.hanzi = (function () {
     "g-le": has("了"), "g-yixia": has("一下"), "g-xihuan": has("喜欢"), "g-jian": has("看见", "听见"), "g-zhen": has("真", "非常"),
     "g-modal": has("会", "能", "可以"), "g-gei": has("给"), "g-zhengzai": (T) => has("正在")(T) || T.some((x, i) => x.t === "在" && T[i + 1] && T[i + 1].pos === "v"),
     "g-youdian": has("有点儿", "一点儿"), "g-zenmeyang": has("怎么样"), "g-le-change": has("了"),
-    "g-anota": (T) => T.some((x, i) => x.t === "不" && i > 0 && T[i + 1] && T[i - 1].t === T[i + 1].t), "g-buyao": has("不要"), "g-hai": has("还"), "g-dui": has("对")
+    "g-anota": (T) => T.some((x, i) => x.t === "不" && i > 0 && T[i + 1] && T[i - 1].t === T[i + 1].t), "g-buyao": has("不要"), "g-hai": has("还"), "g-dui": has("对"),
+    "g-wei": has("喂"), "g-di": has("第"), "g-bei": has("杯"),
+    "g-cunxian": (T) => T.some((x, i) => ["上", "下", "里", "外", "前", "后", "边", "外边", "这边", "那边"].includes(x.t) && i > 0 && T[i + 1] && ["有", "是"].includes(T[i + 1].t)),
+    "g-liandong": (T) => T.some((x, i) => ["去", "来"].includes(x.t) && T.slice(i + 2).some((y) => y.pos === "v")),
+    "g-he-dui": (T) => T.some((x, i) => x.t === "对" && i > 0 && T[i + 1] && ["pron", "n", "name"].includes(T[i + 1].pos)),
+    "g-fuju": (T) => T.some((x) => /^[，,]$/.test(x.t)) && T.some((x) => ["也", "还"].includes(x.t))
   };
   function applies(gid, zh) { const f = DET[gid]; return f ? f(tokens(zh)) : false; }
 
@@ -226,7 +231,7 @@ App.hanzi = (function () {
   }
   const isNew = (seg, known) => !known.has(seg) && !(NUM.test(seg) && [...seg].every((c) => known.has(c)));
 
-  const SKIP = ".nw,.nw-box,.nw-b,.st-tok,.tok,.word,.fam-w,.tool-chip,.stroke-btn,.hz-break,.flash-card>.hz,.tool-f,.mis-chip,script,style,textarea,input";
+  const SKIP = ".nw,.nw-box,.nw-b,.st-tok,.tok,.word,.fam-w,.tool-chip,.stroke-btn,.hz-break,.flash-card>.hz,.tool-f,.mis-chip,script,style,textarea,input, .syl, .syl-tbl, .syl-src";
   const COMPACT = ".fx,.btn,.mis-sent .zh,.ex-line .zh";
   function glossTag(e, compact) {
     const g = `${e.py ? e.py + " · " : ""}${short(e.mean)}`;

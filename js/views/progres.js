@@ -96,9 +96,10 @@ App.views.progres = (function () {
         <div class="callout info">🏁 <b>Penerapan</b> = berapa kalimat di tantangan misi yang memakai pola itu (dari misi yang sudah selesai / semua misi).</div>
       </div>
       ${App.views.misi.legendHTML()}
-      <div class="row" style="margin:8px 0"><div class="seg">${[["all", "Semua"], ["qa", "Pola tanya"], ["done", "Dikuasai"], ["todo", "Belum"]].map(([k, n]) => `<button class="seg-b ${gfilt === k ? "active" : ""}" data-g="${k}">${n}</button>`).join("")}</div></div>
+      <div class="row" style="margin:8px 0"><div class="seg">${[["all", "Semua"], ["qa", "Pola tanya"], ["done", "Dikuasai"], ["todo", "Belum"], ["syl", "📜 Silabus resmi (70)"]].map(([k, n]) => `<button class="seg-b ${gfilt === k ? "active" : ""}" data-g="${k}">${n}</button>`).join("")}</div></div>
       <div id="gList"></div>`;
     const draw = () => {
+      if (gfilt === "syl") { u.$("#gList", body).innerHTML = App.syl.table(); return; }
       u.$("#gList", body).innerHTML = D.units.map((un) => {
         const rows = un.grammar.filter((g) => {
           const st = S.grammarStatus(g.id);
@@ -111,6 +112,7 @@ App.views.progres = (function () {
           return `<div class="tr-row g" ${m ? `data-nw-mis="${m.id}" data-nw-box` : ""}>
             <div class="tr-main"><b>${u.esc(g.title)}</b>
               <div class="formula sm" style="margin:6px 0">${F(g.formula)}</div>
+              ${App.syl.cite(g.id)}
               <div class="small muted">${u.esc(g.explain)}</div>
               ${qa ? `<div class="qa-mini"><span class="qa-tag q">Tanya</span> <span class="formula sm" style="display:inline-flex;margin:0">${F(qa.ask)}</span>
                 <span class="qa-tag a">Jawab</span> <span class="small">${u.esc(qa.answer)}</span></div>
