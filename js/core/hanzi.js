@@ -1,7 +1,7 @@
 /* =========================================================
    Bedah hanzi + struktur kalimat + penerapan grammar
    App.hanzi.formula(hz)          → "学 belajar + 生 orang → pelajar"
-   App.hanzi.breakdown(hz, opts)  → kartu per karakter (makna, komponen, cerita, keluarga kata)
+   App.hanzi.breakdown(hz, opts)  → kartu per karakter (data bersumber: Make Me a Hanzi, CC-CEDICT)
    App.hanzi.structure(zh, opts)  → kalimat diwarnai per jenis kata + pinyin + arti
    App.hanzi.applies(gid, zh)     → apakah kalimat memakai pola grammar tsb
    ========================================================= */
@@ -14,9 +14,24 @@ App.hanzi = (function () {
   const NUM = /^[零一二三四五六七八九十百千两]+$/;
 
   function info(c) { return HSK.hanzi && HSK.hanzi[c]; }
+  /* data bersumber: Make Me a Hanzi (karakter) & CC-CEDICT (kata) — lihat js/data/sources.js */
+  const SRC = (c) => HSK.src && HSK.src.chars[c];       // [ids, jenis, petunjuk_en, petunjuk_id, makna, bunyi, def_en, py]
+  const CED = (w) => HSK.src && HSK.src.words[w];       // [pinyin bernomor, arti_en]
   function typeBadge(t) {
     const x = HSK.hanziTypes[t]; if (!x) return "";
     return `<span class="hz-type t-${t}" title="${u.esc(x[2])}">${x[0]} ${x[1]}</span>`;
+  }
+  /* IDS (⿰亻尔) → "亻 + 尔" + nama tata letak */
+  const IDC = { "⿰": "kiri–kanan", "⿱": "atas–bawah", "⿲": "kiri–tengah–kanan", "⿳": "atas–tengah–bawah", "⿴": "dikelilingi penuh", "⿵": "dikelilingi dari atas", "⿶": "dikelilingi dari bawah", "⿷": "dikelilingi dari kiri", "⿸": "dari kiri-atas", "⿹": "dari kanan-atas", "⿺": "dari kiri-bawah", "⿻": "bertumpuk" };
+  function idsParts(ids) {
+    const parts = [...(ids || "")].filter((ch) => !IDC[ch]);
+    return { layout: IDC[[...(ids || "")][0]] || "", parts: parts.map((ch) => ch === "？" ? "?" : ch) };
+  }
+  function structLine(c) {
+    const x = SRC(c); if (!x) return "";
+    const { layout, parts } = idsParts(x[0]);
+    if (!layout || parts.length < 2) return `<span class="muted">tidak diurai lagi (bentuk dasar)</span>`;
+    return `<span class="zh">${parts.map(u.esc).join(" + ")}</span> <span class="muted small">(${layout})</span>`;
   }
   /* pinyin per karakter di dalam kata tertentu (mengikuti nada di kata itu) */
   function charPy(hz, i) {
@@ -25,41 +40,51 @@ App.hanzi = (function () {
     return (sy.length === n && sy[i]) || info(hz[i])?.[0] || "";
   }
 
-  /* ---------- rumus kata ---------- */
-  function formula(hz, { link = true } = {}) {
+  /* ---------- rumus kata: hanya arti tiap karakter → arti kata (tanpa tafsiran) ---------- */
+  function formula(hz) {
     const cs = [...hz].filter(isHan), w = D().wordMap[hz];
-    const logic = HSK.wordLogic && HSK.wordLogic[hz];
     if (cs.length === 1) {
       const x = info(cs[0]); if (!x) return "";
-      return `<span class="hz-formula">🧬 <span class="zh">${cs[0]}</span> = <span class="zh">${u.esc(x[2])}</span> <span class="muted">· ${u.esc(x[1])}</span></span>`;
+      const st = SRC(cs[0]);
+      const { layout, parts } = idsParts(st ? st[0] : "");
+      return `<span class="hz-formula">🧬 <span class="zh">${cs[0]}</span>${layout && parts.length > 1 ? ` = <span class="zh">${parts.map(u.esc).join(" + ")}</span>` : ""} <span class="muted">· ${u.esc(x[1])}</span></span>`;
     }
     const parts = cs.map((c) => { const x = info(c); return `<span class="hzf-p"><span class="zh">${c}</span> <span class="muted">${u.esc(x ? short(x[1]) : "")}</span></span>`; });
-    return `<span class="hz-formula">🧬 ${parts.join(` <b class="hzf-op">+</b> `)} <b class="hzf-op">→</b> ${u.esc(w ? short(w.mean) : "")}${logic ? `<span class="hzf-logic">(${u.esc(logic)})</span>` : ""}</span>`;
+    return `<span class="hz-formula">🧬 ${parts.join(` <b class="hzf-op">+</b> `)} <b class="hzf-op">→</b> ${u.esc(w ? short(w.mean) : "")}</span>`;
+  }
+  function cedLine(hz) {
+    const e = CED(hz); if (!e) return "";
+    return `<div class="src-line">📖 CC-CEDICT: <i>${u.esc(e[1])}</i> <span class="faint">[${u.esc(e[0])}]</span></div>`;
   }
 
-  /* ---------- kartu bedah per karakter ---------- */
+  /* ---------- kartu bedah per karakter (semua bagian bersumber) ---------- */
   function breakdown(hz, { compact = false, family = true } = {}) {
     const cs = [...hz].filter(isHan);
     const seen = new Set();
-    const logic = HSK.wordLogic && HSK.wordLogic[hz];
     const cards = cs.map((c, i) => {
       if (seen.has(c)) return ""; seen.add(c);
       const x = info(c); if (!x) return "";
+      const st = SRC(c);
       const py = charPy(hz, i), tone = u.toneOf ? u.toneOf(py) : 5;
       const fam = family ? D().wordsWithChar(c).filter((w) => w.hz !== hz) : [];
+      const sem = st && st[4], pho = st && st[5];
       return `<div class="hz-card ${compact ? "compact" : ""}">
         <div class="hz-head"><span class="hz-big zh t${tone}">${c}</span>
-          <div><div><b>${u.esc(py)}</b> · ${u.esc(x[1])}</div><div class="hz-comp">${typeBadge(x[3])} <span class="zh">${u.esc(x[2])}</span></div></div></div>
-        <div class="hz-story"><span class="unv" title="Belum dicocokkan dengan sumber tertulis">⚠️ belum diverifikasi</span> ${u.esc(x[4])}</div>
-        ${!compact ? `<div class="hz-src">📚 Cek sendiri: <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(c)}#Chinese" target="_blank" rel="noopener">Wiktionary (asal glyph)</a> · <a href="https://www.zdic.net/hans/${encodeURIComponent(c)}" target="_blank" rel="noopener">汉典 zdic (字源)</a> · <a href="https://ctext.org/dictionary.pl?if=en&char=${encodeURIComponent(c)}" target="_blank" rel="noopener">說文解字 (ctext)</a></div>` : ""}
-        ${fam.length ? `<div class="hz-fam"><span class="small faint">Keluarga kata (${fam.length}):</span> ${fam.slice(0, compact ? 5 : 12).map((w) => {
-          const st = App.store.wordStatus(w.hz);
-          return `<button class="fam-w ${st}" data-say="${w.hz}" title="${u.esc(w.py)} · ${u.esc(w.mean)}"><span class="zh">${w.hz}</span><small>${u.esc(short(w.mean))}</small></button>`;
+          <div><div><b>${u.esc(py)}</b> · ${u.esc(x[1])}</div>
+            ${st ? `<div class="src-line">📖 Unihan: <i>${u.esc(st[6])}</i></div>` : ""}</div></div>
+        ${st ? `<div class="hz-row"><span class="hz-k">Struktur</span> ${structLine(c)}</div>
+          <div class="hz-row"><span class="hz-k">Jenis</span> ${st[1] ? typeBadge(st[1]) : `<span class="muted">tidak ada data di sumber</span>`}
+            ${sem || pho ? ` <span class="small">${sem ? `makna dari <span class="zh">${u.esc(sem)}</span>` : ""}${sem && pho ? " · " : ""}${pho ? `bunyi dari <span class="zh">${u.esc(pho)}</span>` : ""}</span>` : ""}</div>
+          ${st[2] ? `<div class="hz-row"><span class="hz-k">Petunjuk</span> <span>“${u.esc(st[2])}”${st[3] && st[3] !== st[2] ? `<br><span class="muted">→ ${u.esc(st[3])}</span>` : ""}</span></div>` : ""}` : ""}
+        ${!compact ? `<div class="hz-src">📚 Sumber: Make Me a Hanzi (dari Unihan & CJKlib) · cek juga: <a href="https://hanzicraft.com/character/${encodeURIComponent(c)}" target="_blank" rel="noopener">HanziCraft</a> · <a href="https://en.wiktionary.org/wiki/${encodeURIComponent(c)}#Chinese" target="_blank" rel="noopener">Wiktionary</a> · <a href="https://www.zdic.net/hans/${encodeURIComponent(c)}" target="_blank" rel="noopener">汉典 zdic</a> · <a href="https://ctext.org/dictionary.pl?if=en&char=${encodeURIComponent(c)}" target="_blank" rel="noopener">說文解字 (ctext)</a></div>` : ""}
+        ${fam.length ? `<div class="hz-fam"><span class="small faint">Kata HSK 1 lain dengan ${c} (${fam.length}):</span> ${fam.slice(0, compact ? 5 : 12).map((w) => {
+          const s2 = App.store.wordStatus(w.hz);
+          return `<button class="fam-w ${s2}" data-say="${w.hz}" title="${u.esc(w.py)} · ${u.esc(w.mean)}"><span class="zh">${w.hz}</span><small>${u.esc(short(w.mean))}</small></button>`;
         }).join("")}</div>` : ""}
       </div>`;
     }).join("");
-    return `<div class="hz-break">${cs.length > 1 ? `<div class="hz-sum">${formula(hz)}</div>` : ""}${cards}
-      ${!compact ? `<p class="small faint" style="margin:6px 0 0">⚠️ Komponen, jenis, dan cerita di panel ini ditulis oleh AI dari pengetahuan umum, <b>belum dicocokkan dengan buku atau kamus</b>. Anggap sebagai alat bantu ingat, bukan fakta sejarah, sampai diverifikasi lewat tautan sumber di tiap karakter. Hijau di “keluarga kata” = sudah kamu pelajari.</p>` : ""}</div>`;
+    return `<div class="hz-break">${cs.length > 1 ? `<div class="hz-sum">${formula(hz)}${cedLine(hz)}</div>` : cedLine(hz) ? `<div class="hz-sum">${cedLine(hz)}</div>` : ""}${cards}
+      ${!compact ? `<p class="small faint" style="margin:6px 0 0">Struktur, jenis, dan petunjuk dikutip dari dataset <b>Make Me a Hanzi</b> (teks Inggris asli dalam tanda kutip; → terjemahan Indonesia oleh AI). Petunjuk dataset ini adalah alat bantu ingat, bukan kajian sejarah aksara; untuk asal-usul ilmiah lihat tautan 說文解字 / Wiktionary. Arti Indonesia = terjemahan AI dari CC-CEDICT/Unihan. Hijau = kata yang sudah kamu pelajari.</p>` : ""}</div>`;
   }
 
   /* ---------- struktur kalimat ---------- */
@@ -258,6 +283,7 @@ App.hanzi = (function () {
         return `<div class="nw-item"><button class="nw-hz zh t${tone}" data-say="${u.esc(hz)}" title="Dengar">${u.esc(hz)}</button>
           <div class="nw-txt"><div><b>${u.esc(e.py)}</b> · ${u.esc(e.mean)} ${POS(e.pos) ? `<span class="tag-pos">${u.esc(POS(e.pos))}</span>` : ""}</div>
             ${e.note && e.kind !== "extraName" ? `<div class="small">💡 ${u.esc(e.note)}</div>` : ""}
+            ${cedLine(hz)}
             ${[...hz].every((c) => info(c)) ? `<div class="small">${formula(hz)}</div>` : ""}
             <div class="small faint">${where}</div></div>
           ${[...hz].every((c) => info(c)) ? `<button class="stroke-btn" data-stroke="${u.esc(hz)}" title="Goresan & bedah hanzi">✍️</button>` : ""}</div>`;
@@ -285,5 +311,5 @@ App.hanzi = (function () {
   }
   if (document.getElementById("view")) watch(); else document.addEventListener("DOMContentLoaded", watch);
 
-  return { info, formula, breakdown, structure, tokens, wordsIn, applies, applications, typeBadge, CLS, segment, pinyinOf, knownAt, lookup };
+  return { info, cedLine, structLine, formula, breakdown, structure, tokens, wordsIn, applies, applications, typeBadge, CLS, segment, pinyinOf, knownAt, lookup };
 })();

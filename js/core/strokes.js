@@ -112,7 +112,7 @@ App.strokes = (function () {
           <button class="btn sm" data-say="${u.esc(hz)}">🔊 Dengar</button>
         </div>
         <p class="small faint" style="text-align:center;margin:0">Warna = nada · klik kotak untuk mengulang · ikuti dengan jari di udara atau tulis di kertas</p>
-        ${App.hanzi ? `<div class="modal-sec"><h3 style="margin:0 0 8px">🧬 Bedah hanzi — kenapa ditulis begini?</h3>${App.hanzi.breakdown(hz)}</div>` : ""}
+        ${App.hanzi ? `<div class="modal-sec"><h3 style="margin:0 0 8px">🧬 Bedah hanzi — dari sumber data</h3>${App.hanzi.breakdown(hz)}</div>` : ""}
       </div>`;
     document.body.appendChild(m);
     const ctl = mount(m.querySelector("#smRow"), hz, w.py, { size, showCount: true });

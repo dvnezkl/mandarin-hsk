@@ -343,7 +343,7 @@ HSK.units.push(
     ["儿子","ér zi","anak laki-laki","n"],
     ["女儿","nǚ ér","anak perempuan","n"],
     ["孩子","hái zi","anak","n"],
-    ["小朋友","xiǎo péng you","anak kecil (sapaan)","n"],
+    ["小朋友","xiǎo péng yǒu","anak kecil (sapaan)","n"],
     ["男","nán","laki-laki","adj"],
     ["女","nǚ","perempuan","adj"],
     ["男朋友","nán péng you","pacar (laki-laki)","n"],

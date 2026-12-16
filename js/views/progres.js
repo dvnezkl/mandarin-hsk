@@ -70,7 +70,7 @@ App.views.progres = (function () {
         lastUnit = w.unit;
         return `${head}<div class="tr-row">
           <button class="tr-hz" data-say="${w.hz}" title="Dengar">${u.hzHTML(w.hz, w.py)}</button>
-          <div class="tr-main"><div>${u.pyHTML(w.py)} <span class="tag-pos">${w.pos}</span></div><div class="tr-mean"><span class="idb">ID</span> ${u.esc(w.mean)}</div><button class="tool-f sm" data-stroke="${w.hz}">${App.hanzi.formula(w.hz)}</button>
+          <div class="tr-main"><div>${u.pyHTML(w.py)} <span class="tag-pos">${w.pos}</span></div><div class="tr-mean"><span class="idb">ID</span> ${u.esc(w.mean)}</div><button class="tool-f sm" data-stroke="${w.hz}">${App.hanzi.formula(w.hz)}</button>${App.hanzi.cedLine(w.hz)}
             ${ex ? `<div class="tr-ex"><button class="icon-btn sm" data-say="${u.esc(ex[0])}">🔊</button><span><span class="zh">${u.esc(ex[0])}</span> <span class="small muted">${u.esc(ex[1])}</span><br><span class="small faint">${u.esc(ex[2])}</span></span></div>` : ""}</div>
           <div class="tr-side"><span class="pill ${WSTAT[s][1]}">${WSTAT[s][0]}</span><div class="small faint">${dueText(w.hz)}</div>
             ${m ? `<a class="small" href="#/misi/${m.id}">${m.icon} Misi ${m.no}</a>` : ""}

@@ -101,10 +101,10 @@ Validasi data: setiap kata HSK 1 muncul tepat di satu misi, semua 55 grammar ter
 Halaman **📈 Tracker** menampilkan status setiap kata (belum / dipelajari / dikuasai, jadwal review), rumus katanya, contoh pemakaiannya, dan status setiap poin grammar,
 termasuk pola tanya–jawab dan berapa kalimat misi yang sudah menerapkan pola itu.
 
-### 🧬 Bedah hanzi: pahami, jangan hafal mentah
+### 🧬 Bedah hanzi: dari sumber data
 
-Setiap karakter HSK 1 (248) punya komponen, jenis pembentukan (gambar, simbol, gabungan makna, makna + bunyi, pinjaman bunyi),
-cerita singkat, dan keluarga kata. Contoh kata: `学 belajar + 生 orang → 学生 pelajar`.
+Setiap karakter HSK 1 (248) menampilkan definisi Unihan, struktur, jenis, komponen makna/bunyi, dan petunjuk asal-usul dari Make Me a Hanzi
+(dikutip apa adanya), arti kata dari CC-CEDICT, serta kata HSK 1 lain yang memakai karakter itu. Contoh: `学 belajar + 生 hidup → 学生 pelajar`.
 Muncul di modal ✍️ (urutan goresan), kartu kosakata misi, Mode Belajar, Review, dan Tracker.
 
 ### HSK 1: 15 unit tematik
@@ -172,22 +172,24 @@ Lalu tambahkan `<script src="js/data/hsk2.js">` di `index.html`.
 
 ---
 
-## 📚 Sumber & status verifikasi (jujur)
+## 📚 Sumber & status verifikasi
 
-Tidak ada buku cetak yang dipakai. Isi aplikasi berasal dari sumber berikut:
+Tidak ada buku cetak yang dipakai. Pemeriksaan terakhir: 16 Des 2026.
 
-| Bagian | Asal | Status |
+| Bagian | Sumber | Status |
 |---|---|---|
-| Daftar 300 kata HSK 1, pinyin | [Chill Chinese: New HSK 1](https://chill-chinese.com/blog/new-hsk-1/), yang menyatakan mengikuti silabus resmi HSK 3.0 (Nov 2025) | Sumber sekunder (blog), belum dicocokkan dengan dokumen resmi |
-| Arti kata (Bahasa Indonesia) | Arti Inggris di halaman di atas berasal dari [CC-CEDICT](https://cc-cedict.org/) (CC BY-SA 4.0); diterjemahkan ke Indonesia oleh AI | Terjemahan AI, belum dicek kamus |
-| 55 poin grammar, rumus, penjelasan, kesalahan umum | Ditulis AI dari pengetahuan umum | **Belum diverifikasi** dengan daftar grammar resmi |
-| Bedah hanzi: komponen, jenis, cerita (248 karakter) | Ditulis AI dari pengetahuan umum | **Belum diverifikasi**; tiap karakter punya tautan cek ke Wiktionary, 汉典 zdic, dan 說文解字 (ctext) |
-| Rumus kata (学 + 生 → 学生) | Ditulis AI | Belum diverifikasi |
-| Misi, cerita, kalimat tantangan | Ditulis AI, divalidasi otomatis hanya untuk kata yang dipakai | Bukan materi resmi |
-| Urutan goresan | [Hanzi Writer](https://hanziwriter.org) (MIT), data dari [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) | Dataset terbuka |
+| Daftar 300 kata HSK 1 | [Chill Chinese: New HSK 1](https://chill-chinese.com/blog/new-hsk-1/) | ✅ Dicocokkan dengan [HanziCraft HSK 1](https://hanzicraft.com/lists/hsk-1-vocabulary) (silabus HSK 3.0 revisi 2025, data `mteh`): 300/300 sama |
+| Pinyin kata | [CC-CEDICT](https://cc-cedict.org/) (CC BY-SA 4.0) | ✅ 290/300 sama persis; 6 sengaja ditulis dengan perubahan nada 一/不 (yí, bú), 4 nada netral diselaraskan ke CC-CEDICT |
+| Arti kata (Inggris) | CC-CEDICT, ditampilkan di aplikasi (📖) | ✅ Bersumber |
+| Arti kata & karakter (Indonesia) | Terjemahan AI dari CC-CEDICT / Unihan | Diperiksa manual terhadap sumber; tetap terjemahan |
+| Struktur, jenis, petunjuk asal-usul 248 karakter | [Make Me a Hanzi](https://github.com/skishore/makemeahanzi) `dictionary.txt` (dari Unihan & CJKlib) | ✅ Dikutip apa adanya (Inggris) + terjemahan AI. Petunjuknya alat bantu ingat, bukan kajian sejarah aksara |
+| Cerita & "logika kata" buatan AI | — | ❌ Dihapus |
+| 55 poin grammar, rumus, kesalahan umum | Ditulis AI | ⚠️ Belum dicocokkan dengan daftar grammar resmi silabus |
+| Misi, cerita, kalimat tantangan | Ditulis AI, divalidasi otomatis (kata yang dipakai) | Bukan materi resmi |
+| Urutan goresan | [Hanzi Writer](https://hanziwriter.org) (MIT), data Make Me a Hanzi | Dataset terbuka |
 | Suara | TTS browser / Google Translate TTS | Suara mesin |
 
-Rujukan baku untuk verifikasi berikutnya: dokumen resmi silabus HSK 3.0 / 《国际中文教育中文水平等级标准》(GF 0025-2021), 《说文解字》(Xu Shen, ±100 M) dan kajian modern asal-usul karakter.
+Data sumber tersimpan di `js/data/sources.js` (dibangkitkan otomatis dari berkas unduhan).
 
 ## 🔎 Sumber riset
 
