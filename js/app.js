@@ -7,6 +7,28 @@
   const u = App.u, S = App.store;
   const view = u.$("#view");
 
+  /* Menu "Lainnya" di bar bawah ponsel: panel berisi tujuan sekunder.
+     Tertutup saat pindah halaman, Escape, atau klik di luar; fokus kembali ke tombol. */
+  App.navMore = (() => {
+    const btn = u.$("#navMoreBtn"), panel = u.$("#navMore");
+    const isOpen = () => panel.classList.contains("open");
+    const set = (open, focusBtn) => {
+      panel.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", String(open));
+      if (open) panel.querySelector(".nav-item")?.focus();
+      else if (focusBtn) btn.focus();
+    };
+    btn.addEventListener("click", () => set(!isOpen()));
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && isOpen()) set(false, true); });
+    document.addEventListener("click", (e) => { if (isOpen() && !panel.contains(e.target) && !btn.contains(e.target)) set(false); });
+    return {
+      sync() {
+        set(false);
+        btn.classList.toggle("has-active", !!panel.querySelector(".nav-item.active"));
+      }
+    };
+  })();
+
   const routes = {
     "": ["dashboard", App.views.dashboard],
     misi: ["misi", App.views.misi],
@@ -43,6 +65,7 @@
       a.classList.toggle("active", on);
       if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
+    App.navMore.sync();
     view.innerHTML = "";
     try { v.render(view, parts.slice(1)); }
     catch (e) {
