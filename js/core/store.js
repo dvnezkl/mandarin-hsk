@@ -9,7 +9,7 @@ App.store = (function () {
   const u = App.u;
 
   const fresh = () => ({
-    version: 1,
+    version: SCHEMA_VERSION,
     created: u.dayKey(),
     settings: { dailyGoal: 30, ttsRate: 0.8, voiceURI: "", showPinyin: true, examDate: "", theme: "auto", reverseCards: false, missionHints: true },
     days: {},        // "YYYY-MM-DD": { sec:{skill:detik}, flags:{}, reviews:0, newWords:0 }
@@ -22,17 +22,73 @@ App.store = (function () {
     log: []          // { id, date, skill, min, note }
   });
 
-  let S;
-  try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); }
-  catch (e) { S = fresh(); }
-  S.settings = Object.assign(fresh().settings, S.settings);
+  /* ---------- skema: versi, migrasi, normalisasi ----------
+     Naikkan SCHEMA_VERSION dan tambahkan langkah di MIGRATIONS setiap kali bentuk data berubah.
+     normalize() menjamin tipe setiap bagian, sehingga data rusak/impor lama tidak membuat aplikasi crash. */
+  const SCHEMA_VERSION = 2;
+  const MIGRATIONS = {
+    // v1 → v2: tidak ada perubahan bentuk; hanya mulai mencatat versi skema dengan benar.
+    1: (o) => o
+  };
+  const isObj = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+  function migrate(obj) {
+    let v = Number.isInteger(obj.version) ? obj.version : 1;
+    if (v > SCHEMA_VERSION) throw new Error(`Data dari versi aplikasi yang lebih baru (skema ${v}). Perbarui halaman.`);
+    while (v < SCHEMA_VERSION) { obj = (MIGRATIONS[v] || ((o) => o))(obj); v++; }
+    obj.version = SCHEMA_VERSION;
+    return obj;
+  }
+  function normalize(raw) {
+    if (!isObj(raw)) throw new Error("Format data tidak dikenali");
+    const base = fresh(), o = migrate(Object.assign({}, raw));
+    for (const k of ["days", "units", "srs", "phase0", "missions", "writing", "speaking"]) if (!isObj(o[k])) o[k] = base[k];
+    if (!Array.isArray(o.log)) o.log = [];
+    o.log = o.log.filter((l) => isObj(l) && typeof l.date === "string" && Number.isFinite(+l.min));
+    for (const [hz, c] of Object.entries(o.srs)) if (!isObj(c) || typeof c.due !== "string") delete o.srs[hz];
+    for (const d of Object.values(o.days)) if (isObj(d)) { if (!isObj(d.sec)) d.sec = {}; if (!isObj(d.flags)) d.flags = {}; }
+    for (const k of Object.keys(o.days)) if (!isObj(o.days[k])) delete o.days[k];
+    o.settings = Object.assign(base.settings, isObj(o.settings) ? o.settings : {});
+    if (typeof o.created !== "string") o.created = base.created;
+    return Object.assign(base, o);
+  }
 
-  let saveT;
+  /* ---------- muat (dengan cadangan bila data rusak) ---------- */
+  let loadProblem = null;
+  function load() {
+    const txt = localStorage.getItem(KEY);
+    if (!txt) return fresh();
+    try { return normalize(JSON.parse(txt)); }
+    catch (e) {
+      // Jangan pernah menimpa data yang tidak terbaca: simpan salinannya dulu.
+      const bak = `${KEY}.rusak-${Date.now()}`;
+      try { localStorage.setItem(bak, txt); } catch (_) { /* penyimpanan penuh: biarkan data asli utuh */ }
+      loadProblem = `Data progres tidak terbaca (${e.message}). Salinannya disimpan sebagai "${bak}".`;
+      console.error(loadProblem);
+      return fresh();
+    }
+  }
+  let S = load();
+
+  let saveT, quotaWarned = false;
+  function doSave() {
+    try { localStorage.setItem(KEY, JSON.stringify(S)); quotaWarned = false; }
+    catch (e) {
+      console.error("Gagal menyimpan progres", e);
+      if (!quotaWarned) { quotaWarned = true; u.toast("Progres GAGAL disimpan: penyimpanan browser penuh. Ekspor data di Pengaturan.", 6000); }
+    }
+  }
   function save(now) {
     clearTimeout(saveT);
-    const doSave = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn("Gagal simpan", e); } };
     if (now) doSave(); else saveT = setTimeout(doSave, 400);
   }
+
+  /* Sinkron antar tab: bila tab lain menyimpan progres, pakai versi terbarunya
+     supaya tab ini tidak menimpanya dengan data basi. */
+  window.addEventListener("storage", (e) => {
+    if (e.key !== KEY || e.newValue == null) return;
+    try { clearTimeout(saveT); S = normalize(JSON.parse(e.newValue)); App.onExternalChange && App.onExternalChange(); }
+    catch (err) { console.warn("Abaikan perubahan dari tab lain yang tidak terbaca", err); }
+  });
 
   /* ---------- hari ---------- */
   function day(k = u.dayKey()) {
@@ -79,11 +135,12 @@ App.store = (function () {
   ["pointerdown", "keydown", "scroll", "touchstart", "mousemove"].forEach((ev) =>
     window.addEventListener(ev, () => { tracker.lastInput = Date.now(); }, { passive: true }));
   const IDLE_MS = 90 * 1000;
+  let tickCount = 0;
   setInterval(() => {
     if (!tracker.skill || document.hidden) return;
     if (Date.now() - tracker.lastInput > IDLE_MS && !App.audio?.busy()) return;
     const d = day(); d.sec[tracker.skill] = (d.sec[tracker.skill] || 0) + 1;
-    if (Date.now() % 10000 < 1000) save();
+    if (++tickCount % 10 === 0) save();   // simpan tiap ±10 detik waktu aktif
     App.onTick && App.onTick();
   }, 1000);
   function track(skill) { tracker.skill = skill; tracker.lastInput = Date.now(); }
@@ -205,8 +262,8 @@ App.store = (function () {
   function exportJSON() { return JSON.stringify(S, null, 1); }
   function importJSON(text) {
     const obj = JSON.parse(text);
-    if (!obj || typeof obj !== "object" || !obj.version) throw new Error("Format file tidak dikenali");
-    S = Object.assign(fresh(), obj); S.settings = Object.assign(fresh().settings, obj.settings || {});
+    if (!isObj(obj) || !obj.version) throw new Error("Format file tidak dikenali");
+    S = normalize(obj);
     save(true);
   }
   function reset() { S = fresh(); save(true); }
@@ -215,7 +272,7 @@ App.store = (function () {
   document.addEventListener("visibilitychange", () => { if (document.hidden) save(true); });
 
   return {
-    get state() { return S; }, save, SKILLS, day, daySeconds, daySkillSeconds, isActive, streak, longestStreak, flag, incFlag,
+    get state() { return S; }, save, SCHEMA_VERSION, normalize, get loadProblem() { return loadProblem; }, SKILLS, day, daySeconds, daySkillSeconds, isActive, streak, longestStreak, flag, incFlag,
     track, unit, skillState, recordSkill, unitProgress, unitDone,
     missionState, missionDone, recordMission, grammarStatus, grammarDoneCount, wordStatus,
     addToSRS, grade, preview, dueCards, vocabStats, MASTER_DAYS, mastery,
