@@ -29,8 +29,6 @@ App.views.misi = (function () {
     if (/^[零一二三四五六七八九十百千两]+$/.test(t)) return [...t].map((c) => W[c] ? W[c].py : c).join(" ");
     return "";
   }
-  const sentenceHTML = (zh, py, id) => `<div class="mis-sent"><button class="icon-btn" data-say="${u.esc(zh)}" title="Dengar" aria-label="Dengarkan">${u.ic("sound")}</button>
-    <div><div class="zh">${u.esc(zh)}</div><div class="py">${u.esc(py)}</div><div class="id"><span class="idb">ID</span> ${u.esc(id)}</div></div></div>`;
 
   /* =================== PETA MISI =================== */
   function map(el) {

@@ -334,7 +334,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
 .tbl-wrap { overflow-x: auto; }
 
 /* ---------- unit ---------- */
-.tabs { display: flex; gap: var(--sp-1); overflow-x: auto; border-bottom: 1px solid var(--line); margin-bottom: var(--sp-5); }
+.tabs { display: flex; gap: var(--sp-1); overflow: auto hidden; border-bottom: 1px solid var(--line); margin-bottom: var(--sp-5); }
 .tab {
   display: flex; align-items: center; gap: var(--sp-2); white-space: nowrap;
   min-height: var(--tap); padding: var(--sp-2) var(--sp-4); margin-bottom: -1px;
